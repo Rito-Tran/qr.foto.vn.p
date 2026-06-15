@@ -124,6 +124,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (strlen($newPassword) < 6) {
                 jsonResponse(false, 'Mật khẩu mới phải >= 6 ký tự.');
             }
+
+            // Lấy mật khẩu hiện tại để xác minh trước khi cho đổi.
+            $stmt = $db->prepare("SELECT password FROM users WHERE id = ?");
+            $stmt->execute([$userId]);
+            $currentHash = $stmt->fetchColumn();
+
+            // Nếu tài khoản đã có mật khẩu => bắt buộc nhập đúng mật khẩu hiện tại.
+            // (Tài khoản đăng nhập bằng OAuth chưa từng đặt mật khẩu thì được phép đặt lần đầu.)
+            if (!empty($currentHash)) {
+                $currentPassword = $input['current_password'] ?? '';
+                if (empty($currentPassword) || !password_verify($currentPassword, $currentHash)) {
+                    jsonResponse(false, 'Mật khẩu hiện tại không đúng.');
+                }
+            }
+
             $sql .= ", password = ?";
             $params[] = password_hash($newPassword, PASSWORD_DEFAULT);
         }

@@ -732,7 +732,8 @@ if ($totalPages < 1) $totalPages = 1;
                 <hr style="border:none; border-top:1px solid #eee; margin:15px 0;">
                 
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Đổi mật khẩu mới (Để trống nếu không đổi):</label>
-                <input type="password" id="profNewPassword" placeholder="Nhập mật khẩu mới" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:15px;">
+                <input type="password" id="profCurrentPassword" placeholder="Mật khẩu hiện tại" autocomplete="current-password" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:8px;">
+                <input type="password" id="profNewPassword" placeholder="Nhập mật khẩu mới" autocomplete="new-password" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:15px;">
                 
                 <button id="btnSaveProfile" class="btn btn-primary w-100">Lưu thay đổi</button>
             </div>
@@ -797,15 +798,20 @@ if ($totalPages < 1) $totalPages = 1;
     document.getElementById('btnSaveProfile').addEventListener('click', async () => {
         const phone = document.getElementById('profPhone').value;
         const newPassword = document.getElementById('profNewPassword').value;
+        const currentPassword = document.getElementById('profCurrentPassword').value;
         try {
             const res = await fetch('api/auth.php?action=update_profile', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': '<?= generateCsrfToken() ?>' },
-                body: JSON.stringify({ phone, new_password: newPassword })
+                body: JSON.stringify({ phone, new_password: newPassword, current_password: currentPassword })
             });
             const data = await res.json();
             alert(data.message);
-            if (data.success) closeProfileModal();
+            if (data.success) {
+                document.getElementById('profCurrentPassword').value = '';
+                document.getElementById('profNewPassword').value = '';
+                closeProfileModal();
+            }
         } catch(e) { alert('Lỗi kết nối!'); }
     });
 
