@@ -223,11 +223,15 @@ if (!$staticPage) {
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Link được bảo vệ</title>
     <style>
-        body { font-family: 'Inter', sans-serif; background: #f8f9fa; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; }
-        .box { background: #fff; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); text-align: center; width: 90%; max-width: 400px; }
-        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
-        button { background: #4caf50; color: #fff; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 1rem; cursor: pointer; }
-        .error { color: red; margin-bottom: 10px; }
+        body { font-family: 'Inter', sans-serif; background: #f5f7fa; color: #0f172a; display: flex; align-items: center; justify-content: center; height: 100vh; margin: 0; -webkit-font-smoothing: antialiased; }
+        .box { background: #fff; padding: 32px; border-radius: 16px; box-shadow: 0 14px 32px rgba(16,24,40,0.10); text-align: center; width: 90%; max-width: 400px; border: 1px solid #e6eaf0; }
+        .box h2 { letter-spacing: -0.02em; }
+        .box p { color: #64748b; }
+        input { width: 100%; padding: 12px 14px; margin: 14px 0; border: 1px solid #d3dae3; border-radius: 8px; box-sizing: border-box; font-size: 1rem; outline: none; transition: border-color .15s, box-shadow .15s; }
+        input:focus { border-color: #069dcb; box-shadow: 0 0 0 3px rgba(6,157,203,0.22); }
+        button { background: #069dcb; color: #fff; border: none; padding: 12px; width: 100%; border-radius: 8px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: background .15s; }
+        button:hover { background: #0584ab; }
+        .error { color: #ef4444; margin-bottom: 10px; }
     </style>
 </head>
 <body>
