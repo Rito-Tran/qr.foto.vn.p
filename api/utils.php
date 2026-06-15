@@ -231,4 +231,143 @@ function fetchUrlMeta($url) {
     }
     return $meta;
 }
+
+/**
+ * Kiểm tra URL an toàn cho href/src: chặn javascript:, vbscript:, data:, file:.
+ * Cho phép http(s), mailto, tel, anchor (#) và đường dẫn tương đối.
+ */
+function isSafeUrl($url) {
+    $url = trim((string)$url);
+    if ($url === '') return false;
+    // Bỏ mọi ký tự điều khiển/space để chống né tránh kiểu "java\tscript:"
+    $probe = strtolower(preg_replace('/[\x00-\x20]+/', '', $url));
+    foreach (['javascript:', 'vbscript:', 'data:', 'file:'] as $bad) {
+        if (strpos($probe, $bad) === 0) return false;
+    }
+    return true;
+}
+
+/**
+ * Lọc thuộc tính style: loại bỏ các cấu trúc thực thi mã (expression, url(javascript:)...).
+ */
+function sanitizeStyle($style) {
+    $probe = strtolower((string)$style);
+    if (strpos($probe, 'expression') !== false) return '';
+    if (strpos($probe, 'javascript:') !== false) return '';
+    if (strpos($probe, 'vbscript:') !== false) return '';
+    if (preg_match('#url\s*\(\s*["\']?\s*(javascript|vbscript|data\s*:\s*text)#i', (string)$style)) return '';
+    return (string)$style;
+}
+
+/**
+ * Làm sạch HTML do người dùng (không phải admin) nhập, dùng DOMDocument + allowlist.
+ * Loại bỏ <script>/<iframe>/sự kiện on*..., chỉ giữ thẻ & thuộc tính an toàn.
+ * Mục tiêu: chặn Stored XSS trên Pages/Notes phục vụ ở domain chung.
+ */
+function sanitizeHtml($html) {
+    $html = (string)$html;
+    if (trim($html) === '') return '';
+    if (!class_exists('DOMDocument')) {
+        // Không có ext DOM => an toàn tối thiểu: thoát toàn bộ HTML.
+        return htmlspecialchars($html, ENT_QUOTES, 'UTF-8');
+    }
+
+    $allowedTags = [
+        'p','br','hr','span','div','b','strong','i','em','u','s','strike','sub','sup',
+        'h1','h2','h3','h4','h5','h6','ul','ol','li','blockquote','pre','code',
+        'a','img','figure','figcaption','table','thead','tbody','tfoot','tr','td','th',
+        'caption','col','colgroup','small','mark','del','ins','abbr','cite','q'
+    ];
+    // Các thẻ bị xóa cả nội dung (không "unwrap").
+    $dropEntirely = ['script','style','iframe','object','embed','link','meta','base','form','svg','math','noscript','template'];
+    $globalAttrs = ['style','class','title','align','dir'];
+    $tagAttrs = [
+        'a'   => ['href','target','rel'],
+        'img' => ['src','alt','width','height'],
+        'td'  => ['colspan','rowspan'],
+        'th'  => ['colspan','rowspan'],
+        'col' => ['span','width'],
+        'colgroup' => ['span'],
+    ];
+
+    $prev = libxml_use_internal_errors(true);
+    $dom = new DOMDocument();
+    // PI encoding để DOMDocument hiểu UTF-8; wrapper div làm gốc cố định.
+    $ok = $dom->loadHTML(
+        '<?xml encoding="utf-8" ?><div id="__sanitizeRoot__">' . $html . '</div>',
+        LIBXML_HTML_NOIMPLIED | LIBXML_HTML_NODEFDTD
+    );
+    libxml_clear_errors();
+    libxml_use_internal_errors($prev);
+
+    if (!$ok) return htmlspecialchars($html, ENT_QUOTES, 'UTF-8');
+
+    // Lấy wrapper div làm gốc.
+    $root = null;
+    foreach ($dom->childNodes as $node) {
+        if ($node->nodeType === XML_ELEMENT_NODE) { $root = $node; break; }
+    }
+    if (!$root) return htmlspecialchars($html, ENT_QUOTES, 'UTF-8');
+
+    // Xóa mọi comment node.
+    $xpath = new DOMXPath($dom);
+    foreach (iterator_to_array($xpath->query('//comment()')) as $c) {
+        if ($c->parentNode) $c->parentNode->removeChild($c);
+    }
+
+    // Duyệt ngược (con trước cha) để unwrap an toàn.
+    $elements = iterator_to_array($root->getElementsByTagName('*'));
+    foreach (array_reverse($elements) as $el) {
+        if (!$el->parentNode) continue; // đã bị tách khỏi cây
+        $tag = strtolower($el->nodeName);
+
+        if (!in_array($tag, $allowedTags, true)) {
+            if (in_array($tag, $dropEntirely, true)) {
+                $el->parentNode->removeChild($el);
+            } else {
+                // Unwrap: giữ lại text/con hợp lệ, bỏ thẻ lạ.
+                while ($el->firstChild) {
+                    $el->parentNode->insertBefore($el->firstChild, $el);
+                }
+                $el->parentNode->removeChild($el);
+            }
+            continue;
+        }
+
+        $allowed = array_merge($globalAttrs, $tagAttrs[$tag] ?? []);
+        $attrNames = [];
+        foreach ($el->attributes as $a) { $attrNames[] = $a->nodeName; }
+        foreach ($attrNames as $attrName) {
+            $lower = strtolower($attrName);
+            if (!in_array($lower, $allowed, true)) {
+                $el->removeAttribute($attrName); // loại bỏ mọi on*, srcset, formaction...
+                continue;
+            }
+            $val = $el->getAttribute($attrName);
+            if ($lower === 'src' && $tag === 'img') {
+                // Cho phép ảnh data: dạng raster (không svg), còn lại theo isSafeUrl.
+                if (!preg_match('#^\s*data:image/(png|jpe?g|gif|webp);base64,#i', $val) && !isSafeUrl($val)) {
+                    $el->removeAttribute($attrName);
+                }
+            } elseif ($lower === 'href' || $lower === 'src') {
+                if (!isSafeUrl($val)) $el->removeAttribute($attrName);
+            } elseif ($lower === 'style') {
+                $clean = sanitizeStyle($val);
+                if ($clean === '') $el->removeAttribute($attrName);
+                else $el->setAttribute($attrName, $clean);
+            }
+        }
+
+        // Liên kết mở tab mới => thêm rel chống tabnabbing.
+        if ($tag === 'a' && strtolower($el->getAttribute('target')) === '_blank') {
+            $el->setAttribute('rel', 'noopener noreferrer');
+        }
+    }
+
+    $out = '';
+    foreach ($root->childNodes as $child) {
+        $out .= $dom->saveHTML($child);
+    }
+    return $out;
+}
 ?>
