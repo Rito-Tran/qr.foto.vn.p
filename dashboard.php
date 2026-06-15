@@ -153,8 +153,8 @@ if (($role === 'vip' || $role === 'admin') && $_SERVER['REQUEST_METHOD'] === 'PO
                 }
             }
         } elseif ($actionPage === 'save_global') {
-            $globalHeader = isset($_POST['global_page_header']) ? sanitizeHtml($_POST['global_page_header']) : null;
-            $globalFooter = isset($_POST['global_page_footer']) ? sanitizeHtml($_POST['global_page_footer']) : null;
+            $globalHeader = $_POST['global_page_header'] ?? null;
+            $globalFooter = $_POST['global_page_footer'] ?? null;
             $stmt = $db->prepare("UPDATE users SET global_page_header = ?, global_page_footer = ? WHERE id = ?");
             $stmt->execute([$globalHeader, $globalFooter, $userId]);
             $_SESSION['page_msg'] = "Đã lưu cài đặt chung toàn hệ thống!";
@@ -164,10 +164,10 @@ if (($role === 'vip' || $role === 'admin') && $_SERVER['REQUEST_METHOD'] === 'PO
             $pageId = $_POST['page_id'] ?? '';
             $pageSlug = preg_replace('/[^a-zA-Z0-9-\.]/', '', $_POST['slug']);
             $title = $_POST['title'] ?? '';
-            $content = sanitizeHtml($_POST['content'] ?? '');
+            $content = $_POST['content'] ?? '';
             $redirectUrl = !empty($_POST['redirect_url']) ? trim($_POST['redirect_url']) : null;
             $redirectDelay = (int)($_POST['redirect_delay'] ?? 0);
-            $pageFooter = sanitizeHtml($_POST['page_footer'] ?? '');
+            $pageFooter = trim($_POST['page_footer'] ?? '');
             $seoTitle = trim($_POST['seo_title'] ?? '');
             $seoImage = trim($_POST['seo_image'] ?? '');
             
