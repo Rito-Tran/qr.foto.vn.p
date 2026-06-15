@@ -1,0 +1,489 @@
+document.addEventListener("DOMContentLoaded", () => {
+    // Elements
+    const sensorSelect = document.getElementById("sensor-size");
+    const focalLengthInput = document.getElementById("focal-length");
+    const backdropWidthInput = document.getElementById("backdrop-width");
+    const backdropHeightInput = document.getElementById("backdrop-height");
+    const cameraHeightInput = document.getElementById("camera-height");
+    const cameraOrientationSelect = document.getElementById("camera-orientation");
+    const aspectRatioSelect = document.getElementById("aspect-ratio");
+    const tiltSlider = document.getElementById("camera-tilt-slider");
+    const tiltInput = document.getElementById("camera-tilt");
+    const distModeRadios = document.getElementsByName("dist-mode");
+    const manualDistGroup = document.getElementById("manual-dist-group");
+    const manualDistInput = document.getElementById("manual-distance");
+    
+    const resCardsAuto = document.getElementById("result-cards-auto");
+    const resCardsManual = document.getElementById("result-cards-manual");
+    const resTheoretical = document.getElementById("res-theoretical");
+    const resPractical = document.getElementById("res-practical");
+    const resAutoNote = document.getElementById("res-auto-note");
+    
+    const resVisWidth = document.getElementById("res-vis-width");
+    const resVisHeight = document.getElementById("res-vis-height");
+    const resVisNote = document.getElementById("res-vis-note");
+    
+    const canvas = document.getElementById("visualizer-canvas");
+    const ctx = canvas.getContext("2d");
+    
+    const frontCanvas = document.getElementById("front-view-canvas");
+    const frontCtx = frontCanvas.getContext("2d");
+
+    // Add event listeners to trigger calculation on any change
+    const inputs = [sensorSelect, focalLengthInput, cameraOrientationSelect, aspectRatioSelect, backdropWidthInput, backdropHeightInput, cameraHeightInput, tiltSlider, tiltInput, manualDistInput];
+    inputs.forEach(input => {
+        input.addEventListener("input", calculateAndDraw);
+    });
+
+    // Handle radio mode changes
+    distModeRadios.forEach(r => r.addEventListener("change", () => {
+        if (document.querySelector('input[name="dist-mode"]:checked').value === "manual") {
+            manualDistGroup.style.display = "block";
+            resCardsAuto.style.display = "none";
+            resCardsManual.style.display = "grid";
+        } else {
+            manualDistGroup.style.display = "none";
+            resCardsAuto.style.display = "grid";
+            resCardsManual.style.display = "none";
+        }
+        calculateAndDraw();
+    }));
+
+    // Sync slider and input
+    tiltSlider.addEventListener("input", (e) => {
+        tiltInput.value = e.target.value;
+    });
+    tiltInput.addEventListener("input", (e) => {
+        tiltSlider.value = e.target.value;
+    });
+
+    // Resize canvas correctly
+    function resizeCanvas() {
+        const container = canvas.parentElement;
+        canvas.width = container.clientWidth - 32; // minus padding
+        canvas.height = 400; // Fixed height
+        
+        if(frontCanvas) {
+            const frontContainer = frontCanvas.parentElement;
+            frontCanvas.width = frontContainer.clientWidth - 32;
+            frontCanvas.height = 400;
+        }
+        
+        calculateAndDraw();
+    }
+    
+    window.addEventListener("resize", resizeCanvas);
+    
+    // Initial resize to setup canvas
+    setTimeout(resizeCanvas, 0);
+
+    function calculateAndDraw() {
+        // --- 1. Gather Inputs ---
+        const selectedOption = sensorSelect.options[sensorSelect.selectedIndex];
+        const baseSensorWidth_mm = parseFloat(selectedOption.getAttribute("data-width"));
+        const baseSensorHeight_mm = parseFloat(selectedOption.getAttribute("data-height"));
+        
+        // Apply Aspect Ratio Crop
+        let effSensorW = baseSensorWidth_mm;
+        let effSensorH = baseSensorHeight_mm;
+        const ratioVal = aspectRatioSelect.value;
+        if (ratioVal !== "native") {
+            const parts = ratioVal.split("/");
+            const targetRatio = parseFloat(parts[0]) / parseFloat(parts[1]);
+            const baseRatio = baseSensorWidth_mm / baseSensorHeight_mm;
+            
+            if (targetRatio > baseRatio) {
+                effSensorW = baseSensorWidth_mm;
+                effSensorH = baseSensorWidth_mm / targetRatio;
+            } else {
+                effSensorH = baseSensorHeight_mm;
+                effSensorW = baseSensorHeight_mm * targetRatio;
+            }
+        }
+        
+        // Apply Camera Orientation
+        let sensorWidth_mm, sensorHeight_mm;
+        if (cameraOrientationSelect.value === "portrait") {
+            sensorWidth_mm = effSensorH;
+            sensorHeight_mm = effSensorW;
+        } else {
+            sensorWidth_mm = effSensorW;
+            sensorHeight_mm = effSensorH;
+        }
+
+        const f = parseFloat(focalLengthInput.value) || 24;
+        
+        const W_bd = parseFloat(backdropWidthInput.value) || 0;
+        const H_bd = parseFloat(backdropHeightInput.value) || 0;
+        const H_cam = parseFloat(cameraHeightInput.value) || 0;
+        const tiltDeg = parseFloat(tiltInput.value) || 0;
+        
+        const isManual = document.querySelector('input[name="dist-mode"]:checked').value === "manual";
+        const manualD = parseFloat(manualDistInput.value) || 2.5;
+
+        if (f <= 0 || W_bd <= 0 || H_bd <= 0 || H_cam <= 0 || (isManual && manualD <= 0)) {
+            return; // invalid inputs
+        }
+
+        // --- 2. Mathematical Logic (Dense Sweep Solver) ---
+        const alpha = 2 * Math.atan(sensorHeight_mm / (2 * f));
+        const beta = 2 * Math.atan(sensorWidth_mm / (2 * f));
+        const tiltRad = tiltDeg * Math.PI / 180;
+
+        const topVisionAngle = tiltRad - alpha / 2;
+        const botVisionAngle = tiltRad + alpha / 2;
+
+        if (!isManual) {
+            let bestD_m = null;
+            const maxSearchD = 100; // Search up to 100m
+            const step = 0.01; // 1cm steps
+
+            for (let d = 0.1; d <= maxSearchD; d += step) {
+                // Angle to top of backdrop (positive is DOWN)
+                const topBdAngle = Math.atan2(H_cam - H_bd, d);
+                // Angle to bottom of backdrop (positive is DOWN)
+                const botBdAngle = Math.atan2(H_cam, d);
+                
+                // Check if backdrop fits vertically in the vision cone
+                const vertValid = (topBdAngle >= topVisionAngle) && (botBdAngle <= botVisionAngle);
+                
+                // Check if backdrop fits horizontally
+                const horizValid = (W_bd <= 2 * d * Math.tan(beta / 2));
+                
+                if (vertValid && horizValid) {
+                    bestD_m = d;
+                    break; // Found the minimum valid distance!
+                }
+            }
+
+            if (bestD_m === null) {
+                // Cannot fit the backdrop at this angle (e.g., pointing away or too extreme)
+                resTheoretical.innerText = "N/A";
+                resPractical.innerText = "N/A";
+                resAutoNote.innerText = "Góc chụp không bao quát được toàn bộ Backdrop!";
+                drawCanvas(5, H_bd, H_cam, tiltRad, alpha, false);
+                if(frontCtx) drawFrontCanvas(5, W_bd, H_bd, H_cam, tiltRad, alpha, beta, false);
+                return;
+            }
+
+            const practicalDistance_m = bestD_m + 0.5;
+
+            // Update UI
+            resTheoretical.innerText = bestD_m.toFixed(2);
+            resPractical.innerText = practicalDistance_m.toFixed(2);
+            resAutoNote.innerText = "(Đã cộng thêm 0.5m dư dả)";
+
+            // --- 3. Canvas Visualizer ---
+            drawCanvas(bestD_m, H_bd, H_cam, tiltRad, alpha, true);
+            if(frontCtx) drawFrontCanvas(bestD_m, W_bd, H_bd, H_cam, tiltRad, alpha, beta, true);
+        } else {
+            // MANUAL DISTANCE LOGIC
+            let visW = 2 * manualD * Math.tan(beta / 2);
+            resVisWidth.innerText = visW.toFixed(2);
+
+            let topY = getRayYatX0(manualD, H_cam, topVisionAngle);
+            let botY = getRayYatX0(manualD, H_cam, botVisionAngle);
+
+            if (topY === 9999 || botY === 9999 || topY === -9999 || botY === -9999) {
+                resVisHeight.innerText = "Vô cực";
+                resVisNote.innerText = "Góc chụp hướng lên trời hoặc xuống đất";
+            } else {
+                let heightSpan = topY - botY;
+                resVisHeight.innerText = heightSpan.toFixed(2);
+                let note = `(Từ cao ${botY.toFixed(1)}m đến ${topY.toFixed(1)}m)`;
+                if (topY >= H_bd && botY <= 0 && visW >= W_bd) {
+                    note += " - ĐÃ BAO QUÁT BACKDROP";
+                    resCardsManual.querySelector('.success').style.backgroundColor = "rgba(22, 163, 74, 0.05)";
+                    resCardsManual.querySelector('.success').style.borderColor = "rgba(22, 163, 74, 0.2)";
+                } else {
+                    note += " - CHƯA BAO QUÁT HẾT BACKDROP";
+                    resCardsManual.querySelector('.success').style.backgroundColor = "rgba(239, 68, 68, 0.05)";
+                    resCardsManual.querySelector('.success').style.borderColor = "rgba(239, 68, 68, 0.3)";
+                }
+                resVisNote.innerText = note;
+            }
+
+            drawCanvas(manualD, H_bd, H_cam, tiltRad, alpha, true);
+            if(frontCtx) drawFrontCanvas(manualD, W_bd, H_bd, H_cam, tiltRad, alpha, beta, true);
+        }
+    }
+
+    function getRayYatX0(D, H, angle) {
+        // Prevent infinity if angle is straight vertical
+        if (Math.abs(Math.cos(angle)) < 0.001) return angle > 0 ? -9999 : 9999;
+        return H - D * Math.tan(angle);
+    }
+
+    function drawCanvas(distance_m, bdHeight_m, camHeight_m, tiltRad, alpha, isValid) {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        const width = canvas.width;
+        const height = canvas.height;
+        
+        const marginX = 80;
+        const marginY = 60;
+        const drawWidth = width - marginX * 2;
+        const drawHeight = height - marginY * 2;
+
+        const maxX_m = distance_m + 1;
+        
+        // Calculate Y intersections at X=0 to determine needed canvas height
+        const topVisionY_at_0 = getRayYatX0(distance_m, camHeight_m, tiltRad - alpha/2);
+        const botVisionY_at_0 = getRayYatX0(distance_m, camHeight_m, tiltRad + alpha/2);
+        
+        // Bound the Y range so the scale doesn't blow up if rays shoot infinitely far up/down
+        const boundedTopY = Math.max(bdHeight_m, Math.min(topVisionY_at_0, bdHeight_m + 5));
+        const boundedBotY = Math.min(0, Math.max(botVisionY_at_0, -5));
+
+        const maxY_m = Math.max(bdHeight_m, boundedTopY, camHeight_m) + 0.5;
+        const minY_m = Math.min(0, boundedBotY) - 0.5;
+
+        const totalY_m = maxY_m - minY_m;
+
+        const scaleX = drawWidth / maxX_m;
+        const scaleY = drawHeight / totalY_m;
+        const scale = Math.min(scaleX, scaleY);
+        
+        const originY_px = height - marginY + minY_m * scale;
+        
+        const toX = (m) => marginX + m * scale;
+        const toY = (m) => originY_px - m * scale;
+
+        // Draw Ground
+        ctx.beginPath();
+        ctx.moveTo(marginX / 2, toY(0));
+        ctx.lineTo(width - marginX / 2, toY(0));
+        ctx.strokeStyle = "#94a3b8"; 
+        ctx.lineWidth = 2;
+        ctx.stroke();
+
+        // Draw Backdrop
+        const bdStartX = toX(0);
+        const bdStartY = toY(0);
+        const bdTopY = toY(bdHeight_m);
+        
+        ctx.beginPath();
+        ctx.rect(bdStartX - 5, bdTopY, 10, bdStartY - bdTopY);
+        ctx.fillStyle = "#3b82f6";
+        ctx.fill();
+        ctx.strokeStyle = "#1d4ed8";
+        ctx.stroke();
+
+        ctx.fillStyle = "#1e293b";
+        ctx.font = "bold 12px sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText(`Backdrop`, bdStartX - 10, bdTopY + 10);
+        ctx.fillText(`(${bdHeight_m.toFixed(1)}m)`, bdStartX - 10, bdTopY + 25);
+
+        // Draw Camera
+        const camX = toX(distance_m);
+        const camY = toY(camHeight_m);
+
+        ctx.beginPath();
+        ctx.arc(camX, camY, 6, 0, 2 * Math.PI);
+        ctx.fillStyle = "#ef4444";
+        ctx.fill();
+        ctx.strokeStyle = "#b91c1c";
+        ctx.stroke();
+        
+        ctx.fillStyle = "#1e293b";
+        ctx.textAlign = "left";
+        ctx.fillText(`Camera`, camX + 10, camY - 15);
+        ctx.fillText(`(H: ${camHeight_m.toFixed(1)}m)`, camX + 10, camY);
+
+        if (isValid) {
+            // Draw Optical Axis
+            ctx.beginPath();
+            ctx.setLineDash([2, 4]);
+            ctx.moveTo(camX, camY);
+            ctx.lineTo(toX(0), toY(getRayYatX0(distance_m, camHeight_m, tiltRad)));
+            ctx.strokeStyle = "#94a3b8";
+            ctx.lineWidth = 1;
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            // Draw Vision Cone (Top and Bottom rays)
+            ctx.beginPath();
+            ctx.moveTo(camX, camY);
+            ctx.lineTo(toX(0), toY(topVisionY_at_0));
+            ctx.moveTo(camX, camY);
+            ctx.lineTo(toX(0), toY(botVisionY_at_0));
+            ctx.strokeStyle = "rgba(245, 158, 11, 0.5)";
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // Fill Vision Cone lightly
+            ctx.beginPath();
+            ctx.moveTo(camX, camY);
+            ctx.lineTo(toX(0), toY(topVisionY_at_0));
+            ctx.lineTo(toX(0), toY(botVisionY_at_0));
+            ctx.closePath();
+            ctx.fillStyle = "rgba(245, 158, 11, 0.1)";
+            ctx.fill();
+
+            // Draw Measurement Line
+            const groundYOffset = -0.3;
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(groundYOffset));
+            ctx.lineTo(toX(distance_m), toY(groundYOffset));
+            ctx.strokeStyle = "#10b981"; 
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            
+            ctx.beginPath();
+            ctx.moveTo(toX(0), toY(groundYOffset + 0.1));
+            ctx.lineTo(toX(0), toY(groundYOffset - 0.1));
+            ctx.moveTo(toX(distance_m), toY(groundYOffset + 0.1));
+            ctx.lineTo(toX(distance_m), toY(groundYOffset - 0.1));
+            ctx.stroke();
+
+            ctx.fillStyle = "#10b981";
+            ctx.textAlign = "center";
+            ctx.font = "bold 14px sans-serif";
+            ctx.fillText(`${distance_m.toFixed(2)}m`, toX(distance_m / 2), toY(groundYOffset - 0.15));
+        } else {
+            ctx.fillStyle = "#ef4444";
+            ctx.textAlign = "center";
+            ctx.font = "bold 16px sans-serif";
+            ctx.fillText("Góc chụp này không thể bao quát toàn bộ backdrop!", width/2, height/2);
+        }
+    }
+
+    function drawFrontCanvas(distance_m, bdWidth_m, bdHeight_m, camHeight_m, tiltRad, alpha, beta, isValid) {
+        frontCtx.clearRect(0, 0, frontCanvas.width, frontCanvas.height);
+
+        const width = frontCanvas.width;
+        const height = frontCanvas.height;
+        
+        const marginX = 40;
+        const marginY = 40;
+        const drawWidth = width - marginX * 2;
+        const drawHeight = height - marginY * 2;
+
+        const X = Math.tan(beta / 2);
+        const Y = Math.tan(alpha / 2);
+        
+        const corners = [
+            { x: -X, y: Y },  // Top-Left
+            { x: X, y: Y },   // Top-Right
+            { x: X, y: -Y },  // Bottom-Right
+            { x: -X, y: -Y }  // Bottom-Left
+        ];
+        
+        let minX = -bdWidth_m / 2;
+        let maxX = bdWidth_m / 2;
+        let minY = 0;
+        let maxY = bdHeight_m;
+
+        const hitPoints = corners.map(c => {
+            const dirY = c.y * Math.cos(tiltRad) - Math.sin(tiltRad);
+            const dirZ = c.y * Math.sin(tiltRad) + Math.cos(tiltRad);
+            let safeZ = dirZ;
+            if (safeZ < 0.001) safeZ = 0.001; // Avoid divide by zero if looking up/down parallel to backdrop
+            
+            const hitX = distance_m * c.x / safeZ;
+            const hitY = camHeight_m + distance_m * dirY / safeZ;
+            return { x: hitX, y: hitY };
+        });
+
+        if (isValid) {
+            hitPoints.forEach(p => {
+                if (Math.abs(p.x) < 100 && Math.abs(p.y) < 100) {
+                    minX = Math.min(minX, p.x);
+                    maxX = Math.max(maxX, p.x);
+                    minY = Math.min(minY, p.y);
+                    maxY = Math.max(maxY, p.y);
+                }
+            });
+        }
+        
+        const padX = (maxX - minX) * 0.1;
+        const padY = (maxY - minY) * 0.1;
+        minX -= Math.max(0.5, padX); maxX += Math.max(0.5, padX);
+        minY -= Math.max(0.5, padY); maxY += Math.max(0.5, padY);
+        
+        if (minY > -0.5) minY = -0.5; // Always show ground
+
+        const totalX_m = maxX - minX;
+        const totalY_m = maxY - minY;
+
+        const scaleX = drawWidth / totalX_m;
+        const scaleY = drawHeight / totalY_m;
+        const scale = Math.min(scaleX, scaleY);
+        
+        const originX_px = width / 2 - ((maxX + minX) / 2) * scale;
+        const originY_px = height - marginY + minY * scale;
+        
+        const toX = (m) => originX_px + m * scale;
+        const toY = (m) => originY_px - m * scale;
+
+        // Draw Ground Line
+        frontCtx.beginPath();
+        frontCtx.moveTo(0, toY(0));
+        frontCtx.lineTo(width, toY(0));
+        frontCtx.strokeStyle = "#94a3b8";
+        frontCtx.lineWidth = 2;
+        frontCtx.stroke();
+
+        // Draw Backdrop
+        const bdLeft = toX(-bdWidth_m / 2);
+        const bdRight = toX(bdWidth_m / 2);
+        const bdTop = toY(bdHeight_m);
+        const bdBot = toY(0);
+
+        frontCtx.beginPath();
+        frontCtx.rect(bdLeft, bdTop, bdRight - bdLeft, bdBot - bdTop);
+        frontCtx.fillStyle = "#3b82f6";
+        frontCtx.fill();
+        frontCtx.strokeStyle = "#1d4ed8";
+        frontCtx.lineWidth = 2;
+        frontCtx.stroke();
+        
+        frontCtx.fillStyle = "#fff";
+        frontCtx.textAlign = "center";
+        frontCtx.font = "bold 14px sans-serif";
+        frontCtx.fillText(`Backdrop`, toX(0), bdTop + (bdBot - bdTop)/2);
+        frontCtx.font = "12px sans-serif";
+        frontCtx.fillText(`${bdWidth_m.toFixed(1)}m x ${bdHeight_m.toFixed(1)}m`, toX(0), bdTop + (bdBot - bdTop)/2 + 20);
+
+        if (isValid) {
+            // Draw Camera Footprint (Trapezoid/Rectangle)
+            frontCtx.beginPath();
+            frontCtx.moveTo(toX(hitPoints[0].x), toY(hitPoints[0].y));
+            frontCtx.lineTo(toX(hitPoints[1].x), toY(hitPoints[1].y));
+            frontCtx.lineTo(toX(hitPoints[2].x), toY(hitPoints[2].y));
+            frontCtx.lineTo(toX(hitPoints[3].x), toY(hitPoints[3].y));
+            frontCtx.closePath();
+            
+            frontCtx.fillStyle = "rgba(245, 158, 11, 0.3)";
+            frontCtx.fill();
+            frontCtx.strokeStyle = "#d97706";
+            frontCtx.lineWidth = 2;
+            frontCtx.stroke();
+            
+            // Draw camera center crosshair
+            const cX = toX(0);
+            const cY = toY(camHeight_m - distance_m * Math.tan(tiltRad));
+            frontCtx.beginPath();
+            frontCtx.moveTo(cX - 8, cY); frontCtx.lineTo(cX + 8, cY);
+            frontCtx.moveTo(cX, cY - 8); frontCtx.lineTo(cX, cY + 8);
+            frontCtx.strokeStyle = "#ef4444";
+            frontCtx.lineWidth = 2;
+            frontCtx.stroke();
+
+            // Highlight intersection boundaries if it overflows
+            frontCtx.fillStyle = "#d97706";
+            frontCtx.textAlign = "center";
+            frontCtx.font = "bold 12px sans-serif";
+            
+            // Text is placed near the top ray center
+            frontCtx.fillText("Vùng Camera", toX(0), toY(hitPoints[0].y) - 20);
+            frontCtx.fillText("Nhìn Thấy", toX(0), toY(hitPoints[0].y) - 8);
+        } else {
+            frontCtx.fillStyle = "#ef4444";
+            frontCtx.textAlign = "center";
+            frontCtx.font = "bold 16px sans-serif";
+            frontCtx.fillText("Góc chụp này không thể bao quát toàn bộ backdrop!", width/2, height/2);
+        }
+    }
+});

@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="vi" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>404 - Không tìm thấy trang | QR.foto.vn</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #fdfbfb 0%, #ebedee 100%);
+            --text-main: #193661;
+            --primary: #069dcb;
+            --primary-hover: #0584ab;
+        }
+        [data-theme="dark"] {
+            --bg-gradient: linear-gradient(135deg, #131314 0%, #1e1f20 100%);
+            --text-main: #e3e3e3;
+            --primary: #5cd5fb;
+            --primary-hover: #7ce0fc;
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            text-align: center;
+            flex-direction: column;
+        }
+        h1 {
+            font-size: 8rem;
+            margin: 0;
+            font-weight: 700;
+            color: var(--primary);
+            text-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        h2 {
+            font-size: 2rem;
+            margin: 10px 0 20px;
+            font-weight: 600;
+        }
+        p {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            opacity: 0.8;
+            max-width: 500px;
+            line-height: 1.6;
+        }
+        .btn {
+            background: var(--primary);
+            color: #fff;
+            text-decoration: none;
+            padding: 12px 25px;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(6, 157, 203, 0.3);
+        }
+        .btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+        .illustration {
+            font-size: 5rem;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+        @keyframes float {
+            0% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+            100% { transform: translateY(0); }
+        }
+    </style>
+</head>
+<body>
+    <script>
+        // Đồng bộ giao diện sáng/tối từ Cookie/LocalStorage
+        const theme = localStorage.getItem('theme') || (document.cookie.includes('theme=light') ? 'light' : 'dark');
+        document.documentElement.setAttribute('data-theme', theme);
+    </script>
+    <div class="illustration">🛸</div>
+    <h1>404</h1>
+    <h2>Không tìm thấy trang</h2>
+    <p>Trang bạn đang tìm kiếm không tồn tại, đường dẫn không hợp lệ hoặc bạn không có quyền truy cập vào nội dung này.</p>
+    <a href="/" class="btn">Về Trang Chủ</a>
+</body>
+</html>

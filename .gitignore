@@ -1,0 +1,34 @@
+# ===== Cấu hình nhạy cảm (KHÔNG commit) =====
+/config/database.php
+/config/oauth.php
+
+# ===== Phiên làm việc (runtime) =====
+/sessions/
+!/sessions/.htaccess
+
+# ===== Dữ liệu người dùng & sao lưu =====
+/backups/
+/uploads/*
+!/uploads/.htaccess
+
+# ===== File nén / backup rời =====
+*.zip
+
+# ===== Rác phát triển / script một lần =====
+/scratch/
+patch.php
+patch.js
+patch2.js
+patch3.js
+merge.js
+add_shortlink.js
+rewrite_dashboard.php
+current_app.js.txt
+block_logic.txt
+reset_admin.php
+
+# ===== Khác =====
+/design-system.md
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,22 @@
+<?php
+// config/database.php.example
+// Sao chép file này thành config/database.php và điền thông tin DB thật.
+define('DB_HOST', 'localhost');
+define('DB_USER', 'root');     // Thay bằng user của cPanel
+define('DB_PASS', '');         // Thay bằng password của cPanel
+define('DB_NAME', 'qrfotovn'); // Thay bằng tên database của cPanel
+
+function getDB() {
+    static $pdo = null;
+    if ($pdo === null) {
+        try {
+            $pdo = new PDO("mysql:host=" . DB_HOST . ";dbname=" . DB_NAME . ";charset=utf8mb4", DB_USER, DB_PASS);
+            $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+            $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+        } catch (PDOException $e) {
+            die(json_encode(["success" => false, "message" => "Database connection failed"]));
+        }
+    }
+    return $pdo;
+}
+?>

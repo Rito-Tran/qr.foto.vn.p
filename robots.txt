@@ -1,0 +1,10 @@
+User-agent: *
+Allow: /
+Disallow: /admin.php
+Disallow: /dashboard.php
+Disallow: /api/
+Disallow: /config/
+Disallow: /backups/
+Disallow: /uploads/
+Disallow: /create_admin.php
+Disallow: /init_db.php

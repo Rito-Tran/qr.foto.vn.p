@@ -1,0 +1,41 @@
+<?php
+// config/oauth.php.example
+// Sao chép file này thành config/oauth.php và điền Client ID / Secret thật.
+
+// 1. Cấu hình dịch vụ Google OAuth
+define('GOOGLE_CLIENT_ID', '');     // Điền Google Client ID của bạn vào đây
+define('GOOGLE_CLIENT_SECRET', ''); // Điền Google Client Secret của bạn vào đây
+
+// 2. Cấu hình dịch vụ Facebook OAuth
+define('FB_APP_ID', '');           // Điền Facebook App ID của bạn vào đây
+define('FB_APP_SECRET', '');       // Điền Facebook App Secret của bạn vào đây
+
+// 3. Tự động nhận diện URL chuyển hướng (Redirect URL) dựa trên môi trường
+$protocol = (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ||
+             (isset($_SERVER['HTTP_X_FORWARDED_PROTO']) && $_SERVER['HTTP_X_FORWARDED_PROTO'] === 'https'))
+             ? 'https://' : 'http://';
+$host = $_SERVER['HTTP_HOST'] ?? 'qr.foto.vn';
+$baseFolder = rtrim(dirname($_SERVER['SCRIPT_NAME']), '/\\');
+
+if ($baseFolder === '/' || $baseFolder === '\\') {
+    $baseFolder = '';
+} else if ($baseFolder !== '' && $baseFolder[0] !== '/') {
+    $baseFolder = '/' . $baseFolder;
+}
+
+if (strpos($_SERVER['SCRIPT_NAME'], '/api/') !== false) {
+    $baseFolder = preg_replace('/\/api\/?.*$/', '', $_SERVER['SCRIPT_NAME']);
+}
+
+define('OAUTH_REDIRECT_BASE', rtrim($protocol . $host . $baseFolder, '/'));
+
+function isGoogleOAuthEnabled() {
+    return defined('GOOGLE_CLIENT_ID') && GOOGLE_CLIENT_ID !== '' &&
+           defined('GOOGLE_CLIENT_SECRET') && GOOGLE_CLIENT_SECRET !== '';
+}
+
+function isFacebookOAuthEnabled() {
+    return defined('FB_APP_ID') && FB_APP_ID !== '' &&
+           defined('FB_APP_SECRET') && FB_APP_SECRET !== '';
+}
+?>

@@ -1,0 +1,53 @@
+# Chặn truy cập danh mục (Directory Listing)
+Options -Indexes
+
+# Trang lỗi mặc định
+ErrorDocument 404 /404.html
+ErrorDocument 403 /404.html
+
+# Bảo vệ các file hệ thống và cấu hình
+<FilesMatch "^(.*\.sql|.*\.ini|.*\.log|config/.*|api/.*)$">
+    # Lưu ý: Cho phép truy cập /api/ bằng HTTP, nhưng không cho đọc file config
+</FilesMatch>
+
+<Files "database.sql">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+<Files "config/database.php">
+    Order Allow,Deny
+    Deny from all
+</Files>
+
+# Bật nén GZIP để web tải nhanh hơn (Cần mod_deflate trên cPanel)
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/plain text/xml text/css application/x-javascript application/javascript application/json
+</IfModule>
+
+# Clean URLs cho Page và Note
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    
+    # Force HTTPS (khuyên dùng khi đưa lên hosting có SSL), loại trừ localhost
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php?slug=$1 [QSA,L]
+</IfModule>
+
+# Browser Caching (Tối ưu tốc độ tải trang)
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpg "access plus 1 year"
+    ExpiresByType image/jpeg "access plus 1 year"
+    ExpiresByType image/gif "access plus 1 year"
+    ExpiresByType image/png "access plus 1 year"
+    ExpiresByType image/webp "access plus 1 year"
+    ExpiresByType image/svg+xml "access plus 1 year"
+    ExpiresByType text/css "access plus 1 month"
+    ExpiresByType application/javascript "access plus 1 month"
+</IfModule>
