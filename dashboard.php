@@ -324,26 +324,19 @@ if ($totalPages < 1) $totalPages = 1;
         .sidebar a:hover, .sidebar a.active { background: rgba(0,0,0,0.05); color: var(--primary); font-weight: bold; }
         [data-theme="dark"] .sidebar a:hover, [data-theme="dark"] .sidebar a.active { background: rgba(255,255,255,0.05); }
         .main-content { flex: 1; padding: 30px; overflow-y: auto; background: var(--bg-gradient); }
-        .table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .table th, .table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; font-size: 0.9rem; color: #444; }
-        .table th { background: #f8f9fa; font-weight: 600; color: #333; }
-        [data-theme="dark"] .table { background: #1e1f20; }
-        [data-theme="dark"] .table th { background: #282a2c; color: #e3e3e3; border-bottom: 1px solid #333; }
-        [data-theme="dark"] .table td { border-bottom: 1px solid #333; color: #e3e3e3; }
-        .alert { padding: 15px; background: rgba(255, 107, 107, 0.2); border: 1px solid var(--danger); border-radius: 8px; margin-bottom: 15px; color: #b33939; }
-        [data-theme="dark"] .alert { background: rgba(255, 107, 107, 0.1); color: #ffbaba; }
-        .alert-success { padding: 12px; background: rgba(46, 204, 113, 0.15); border: 1px solid #2ecc71; border-radius: 8px; margin-bottom: 15px; color: #27ae60; }
-        [data-theme="dark"] .alert-success { background: rgba(46, 204, 113, 0.1); color: #8cf2b1; }
-        .badge { padding: 3px 6px; border-radius: 8px; font-size: 0.75rem; background: rgba(0,0,0,0.05); }
-        [data-theme="dark"] .badge { background: rgba(255,255,255,0.1); color: #fff; }
-        .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; background: rgba(0,0,0,0.02); padding: 15px; border-radius: 8px; border: 1px solid var(--glass-border); align-items: center; }
-        .filter-bar input, .filter-bar select { padding: 8px 12px; border-radius: 6px; border: 1px solid #ddd; outline: none; }
-        [data-theme="dark"] .filter-bar input, [data-theme="dark"] .filter-bar select { background: #282a2c; color: #e3e3e3; border: 1px solid #444; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 15px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; box-shadow: var(--shadow-sm); }
+        .table th, .table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border); font-size: 0.9rem; color: var(--text-muted); }
+        .table th { background: var(--surface-2); font-weight: 600; color: var(--text-main); }
+        .table tr:last-child td { border-bottom: none; }
+        .alert { padding: 15px; background: var(--danger-soft); border: 1px solid var(--danger); border-radius: var(--radius-sm); margin-bottom: 15px; color: var(--danger); }
+        .alert-success { padding: 12px; background: rgba(16,185,129,0.12); border: 1px solid var(--success); border-radius: var(--radius-sm); margin-bottom: 15px; color: var(--success); }
+        .badge { padding: 3px 8px; border-radius: var(--radius-pill); font-size: 0.75rem; font-weight: 600; background: var(--surface-2); color: var(--text-muted); }
+        .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; background: var(--surface-2); padding: 15px; border-radius: var(--radius-sm); border: 1px solid var(--border); align-items: center; }
+        .filter-bar input, .filter-bar select { padding: 8px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); outline: none; background: var(--surface); color: var(--text-main); }
         .pagination { display: flex; gap: 5px; margin-top: 20px; flex-wrap: wrap; }
-        .pagination a { padding: 6px 12px; border-radius: 6px; border: 1px solid #ddd; text-decoration: none; color: var(--text-main); background: #fff; }
-        .pagination a.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-        [data-theme="dark"] .pagination a { background: #282a2c; border-color: #444; color: #e3e3e3; }
-        [data-theme="dark"] .pagination a.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+        .pagination a { padding: 6px 12px; border-radius: var(--radius-sm); border: 1px solid var(--border-strong); text-decoration: none; color: var(--text-main); background: var(--surface); }
+        .pagination a:hover { background: var(--surface-2); }
+        .pagination a.active { background: var(--primary); color: var(--on-primary); border-color: var(--primary); }
         
         @media (max-width: 768px) { 
             .admin-layout { flex-direction: column; } 
@@ -462,7 +455,7 @@ if ($totalPages < 1) $totalPages = 1;
                                     <form method="POST" id="pw_form_<?= $n['id'] ?>" class="hidden" style="margin-top:5px; display:flex; gap:4px;">
                                         <?= csrfField() ?>
                                         <input type="hidden" name="change_pw_id" value="<?= $n['id'] ?>">
-                                        <input type="password" name="new_password" placeholder="Mật khẩu mới (trống=xóa)" style="width:130px; padding:4px; font-size:0.8rem; border:1px solid #ccc; border-radius:4px;">
+                                        <input type="password" name="new_password" placeholder="Mật khẩu mới (trống=xóa)" style="width:130px; padding:4px; font-size:0.8rem; border:1px solid var(--border-strong); border-radius:4px;">
                                         <button type="submit" class="btn btn-outline" style="padding:4px 8px; font-size:0.8rem;">Lưu</button>
                                     </form>
                                 </td>
@@ -524,7 +517,7 @@ if ($totalPages < 1) $totalPages = 1;
                                     <a href="/<?= htmlspecialchars($s['slug']) ?>" target="_blank" style="color:var(--primary); text-decoration:none; font-weight:500;">/<?= htmlspecialchars($s['slug']) ?></a>
                                     <?php if($isSExpired): ?><span class="badge" style="color:var(--danger)">Hết hạn</span><?php endif; ?>
                                 </td>
-                                <td><div style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<?= htmlspecialchars($s['original_url']) ?>"><a href="<?= htmlspecialchars($s['original_url']) ?>" target="_blank" style="color:#666; font-size:0.85rem;"><?= htmlspecialchars($s['original_url']) ?></a></div></td>
+                                <td><div style="max-width: 200px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;" title="<?= htmlspecialchars($s['original_url']) ?>"><a href="<?= htmlspecialchars($s['original_url']) ?>" target="_blank" style="color:var(--text-muted); font-size:0.85rem;"><?= htmlspecialchars($s['original_url']) ?></a></div></td>
                                 <td>
                                     <?php if($s['password']): ?><span class="badge" style="color:#2ecc71;">🔒 Đã đặt</span><?php else: ?><span class="badge" style="color:#aaa;">🔓 Trống</span><?php endif; ?>
                                 </td>
@@ -564,7 +557,7 @@ if ($totalPages < 1) $totalPages = 1;
                 <?php if ($isGlobalView): ?>
                 <form method="POST" style="background: rgba(0,0,0,0.02); padding: 20px; border-radius: 8px; margin-bottom: 20px; border: 1px solid var(--glass-border);">
                     <h3>⚙️ Cài đặt Header / Footer Chung</h3>
-                    <p style="color:#666; font-size:0.9rem; margin-bottom:15px;">Những nội dung này sẽ được tự động chèn vào <strong>TẤT CẢ</strong> các Landing Page của bạn.</p>
+                    <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:15px;">Những nội dung này sẽ được tự động chèn vào <strong>TẤT CẢ</strong> các Landing Page của bạn.</p>
                     <input type="hidden" name="action_page" value="save_global">
                     <?= csrfField() ?>
                     
@@ -591,22 +584,22 @@ if ($totalPages < 1) $totalPages = 1;
                     
                     <div style="margin-bottom: 15px;">
                         <label style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:5px;">Đường dẫn (Slug)</label>
-                        <input type="text" name="slug" value="<?= htmlspecialchars($editPage['slug'] ?? '') ?>" placeholder="VD: san-pham-1" required style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;">
-                        <small style="color:#666;">Sẽ hiển thị thành: <?= $_SERVER['HTTP_HOST'] ?? 'QR.foto.vn' ?>/slug</small>
+                        <input type="text" name="slug" value="<?= htmlspecialchars($editPage['slug'] ?? '') ?>" placeholder="VD: san-pham-1" required style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border-strong);">
+                        <small style="color:var(--text-muted);">Sẽ hiển thị thành: <?= $_SERVER['HTTP_HOST'] ?? 'QR.foto.vn' ?>/slug</small>
                     </div>
                     <div style="margin-bottom: 15px;">
                         <label style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:5px;">Tiêu đề (Title)</label>
-                        <input type="text" name="title" value="<?= htmlspecialchars($editPage['title'] ?? '') ?>" placeholder="Nhập tiêu đề trang..." required style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                        <input type="text" name="title" value="<?= htmlspecialchars($editPage['title'] ?? '') ?>" placeholder="Nhập tiêu đề trang..." required style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border-strong);">
                     </div>
                     
                     <div style="margin-bottom: 15px;">
                         <label style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:5px; color:var(--text-muted);">Tiêu đề SEO (Hiển thị khi Share Facebook/Zalo) (Tùy chọn)</label>
-                        <input type="text" name="seo_title" value="<?= htmlspecialchars($editPage['seo_title'] ?? '') ?>" placeholder="VD: Khám phá sản phẩm mới..." style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                        <input type="text" name="seo_title" value="<?= htmlspecialchars($editPage['seo_title'] ?? '') ?>" placeholder="VD: Khám phá sản phẩm mới..." style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border-strong);">
                     </div>
                     
                     <div style="margin-bottom: 15px;">
                         <label style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:5px; color:var(--text-muted);">Link ảnh Banner SEO (Tùy chọn)</label>
-                        <input type="url" name="seo_image" value="<?= htmlspecialchars($editPage['seo_image'] ?? '') ?>" placeholder="VD: https://domain.com/banner.jpg" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                        <input type="url" name="seo_image" value="<?= htmlspecialchars($editPage['seo_image'] ?? '') ?>" placeholder="VD: https://domain.com/banner.jpg" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border-strong);">
                         <div style="margin-top: 10px; display: flex; gap: 10px; flex-wrap: wrap;">
                             <?php if($editPage): ?>
                             <button type="button" class="btn btn-outline" style="font-size: 0.85rem; padding: 4px 10px;" onclick="createQRForPage('<?= htmlspecialchars($editPage['slug']) ?>')">🔲 Tạo mã QR cho Trang này</button>
@@ -619,11 +612,11 @@ if ($totalPages < 1) $totalPages = 1;
                     <div style="margin-bottom: 15px; display: flex; gap: 15px; flex-wrap: wrap;">
                         <div style="flex: 1; min-width: 200px;">
                             <label style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:5px;">URL Chuyển hướng (Tùy chọn)</label>
-                            <input type="url" name="redirect_url" value="<?= htmlspecialchars($editPage['redirect_url'] ?? '') ?>" placeholder="VD: https://google.com" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                            <input type="url" name="redirect_url" value="<?= htmlspecialchars($editPage['redirect_url'] ?? '') ?>" placeholder="VD: https://google.com" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border-strong);">
                         </div>
                         <div style="width: 150px; min-width: 150px;">
                             <label style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:5px;">Số giây trễ</label>
-                            <input type="number" name="redirect_delay" value="<?= (int)($editPage['redirect_delay'] ?? 0) ?>" min="0" style="width:100%; padding:8px; border-radius:6px; border:1px solid #ccc;">
+                            <input type="number" name="redirect_delay" value="<?= (int)($editPage['redirect_delay'] ?? 0) ?>" min="0" style="width:100%; padding:8px; border-radius:6px; border:1px solid var(--border-strong);">
                         </div>
                     </div>
                     <div style="margin-bottom: 15px;">
@@ -631,7 +624,7 @@ if ($totalPages < 1) $totalPages = 1;
                         <textarea id="pageContentEditor" name="content"><?= htmlspecialchars($editPage['content'] ?? '') ?></textarea>
                     </div>
                     
-                    <h3 style="margin-top: 30px; margin-bottom: 15px; font-size: 1.1rem; border-bottom: 1px solid #ddd; padding-bottom: 5px;">Khu vực Footer / Widget</h3>
+                    <h3 style="margin-top: 30px; margin-bottom: 15px; font-size: 1.1rem; border-bottom: 1px solid var(--border-strong); padding-bottom: 5px;">Khu vực Footer / Widget</h3>
                     
                     <div style="margin-bottom: 15px;">
                         <label style="display:block; font-weight:600; font-size:0.9rem; margin-bottom:5px;">Footer riêng của trang này</label>
@@ -709,19 +702,19 @@ if ($totalPages < 1) $totalPages = 1;
             <h3>👤 Thông tin tài khoản</h3>
             <div style="margin-top: 15px;">
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Tên đăng nhập (Username):</label>
-                <input type="text" id="profUsername" readonly style="background:#f0f0f0; cursor:not-allowed; width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:12px;">
+                <input type="text" id="profUsername" readonly style="background:var(--surface-2); cursor:not-allowed; width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:12px;">
                 
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Email:</label>
-                <input type="email" id="profEmail" placeholder="Chưa cập nhật" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:12px;">
+                <input type="email" id="profEmail" placeholder="Chưa cập nhật" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:12px;">
                 
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Số điện thoại:</label>
-                <input type="text" id="profPhone" placeholder="Chưa cập nhật" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:12px;">
+                <input type="text" id="profPhone" placeholder="Chưa cập nhật" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:12px;">
                 
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Loại tài khoản:</label>
                 <p id="profRole" style="font-weight:700; color:var(--primary); margin-bottom:12px;"></p>
                 
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Ngày đăng ký:</label>
-                <p id="profCreatedAt" style="font-size:0.85rem; color:#666; margin-bottom:12px;"></p>
+                <p id="profCreatedAt" style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;"></p>
                 
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Liên kết mạng xã hội:</label>
                 <div style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:12px; font-size:0.85rem;">
@@ -729,11 +722,11 @@ if ($totalPages < 1) $totalPages = 1;
                     <div id="statusFacebook" style="padding:6px 10px; border-radius:6px; font-weight:600;"></div>
                 </div>
                 
-                <hr style="border:none; border-top:1px solid #eee; margin:15px 0;">
+                <hr style="border:none; border-top:1px solid var(--border); margin:15px 0;">
                 
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Đổi mật khẩu mới (Để trống nếu không đổi):</label>
-                <input type="password" id="profCurrentPassword" placeholder="Mật khẩu hiện tại" autocomplete="current-password" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:8px;">
-                <input type="password" id="profNewPassword" placeholder="Nhập mật khẩu mới" autocomplete="new-password" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:15px;">
+                <input type="password" id="profCurrentPassword" placeholder="Mật khẩu hiện tại" autocomplete="current-password" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:8px;">
+                <input type="password" id="profNewPassword" placeholder="Nhập mật khẩu mới" autocomplete="new-password" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:15px;">
                 
                 <button id="btnSaveProfile" class="btn btn-primary w-100">Lưu thay đổi</button>
             </div>
@@ -749,15 +742,15 @@ if ($totalPages < 1) $totalPages = 1;
                 <input type="hidden" id="editShortlinkId">
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Đường dẫn (Slug):</label>
                 <div style="display:flex; align-items:center; gap:5px; margin-bottom:12px;">
-                    <span style="font-size:0.9rem; color:#666;">/</span>
-                    <input type="text" id="editShortlinkSlug" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd;">
+                    <span style="font-size:0.9rem; color:var(--text-muted);">/</span>
+                    <input type="text" id="editShortlinkSlug" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong);">
                 </div>
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">URL Gốc (Đích):</label>
-                <input type="url" id="editShortlinkOriginal" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:12px;">
+                <input type="url" id="editShortlinkOriginal" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:12px;">
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px; color:var(--text-muted);">Tiêu đề SEO (Hiển thị khi chia sẻ):</label>
-                <input type="text" id="editShortlinkSeoTitle" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:12px;" placeholder="Tùy chọn">
+                <input type="text" id="editShortlinkSeoTitle" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:12px;" placeholder="Tùy chọn">
                 <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px; color:var(--text-muted);">Link ảnh Banner SEO (Tùy chọn):</label>
-                <input type="url" id="editShortlinkSeoImage" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:15px;" placeholder="Tùy chọn">
+                <input type="url" id="editShortlinkSeoImage" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:15px;" placeholder="Tùy chọn">
                 <button id="btnSaveShortlink" class="btn btn-primary w-100">Lưu thay đổi</button>
             </div>
         </div>
