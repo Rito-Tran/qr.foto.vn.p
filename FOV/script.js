@@ -77,6 +77,12 @@ document.addEventListener("DOMContentLoaded", () => {
     // Initial resize to setup canvas
     setTimeout(resizeCanvas, 0);
 
+    // Vẽ lại khi chuyển Sáng/Tối để màu nhãn cập nhật ngay
+    new MutationObserver(calculateAndDraw).observe(document.documentElement, {
+        attributes: true,
+        attributeFilter: ["data-theme"]
+    });
+
     function calculateAndDraw() {
         // --- 1. Gather Inputs ---
         const selectedOption = sensorSelect.options[sensorSelect.selectedIndex];
@@ -214,8 +220,42 @@ document.addEventListener("DOMContentLoaded", () => {
         return H - D * Math.tan(angle);
     }
 
+    // Màu nhãn theo theme (sáng/tối) để chữ không bị chìm
+    function getLabelColor() {
+        return document.documentElement.getAttribute("data-theme") === "dark" ? "#e2e8f0" : "#1e293b";
+    }
+
+    // Vẽ silhouette 1 người để hình dung tỉ lệ (cx, groundY tính bằng px; hPx = chiều cao px)
+    function drawPerson(c, cx, groundY, hPx) {
+        const headR = hPx * 0.075;
+        const headCy = groundY - hPx + headR;
+        const neckY = headCy + headR;
+        const shoulderHalf = hPx * 0.12;
+        const footHalf = hPx * 0.05;
+        c.save();
+        c.fillStyle = "rgba(139, 92, 246, 0.5)";   // tím nhạt, nổi trên cả nền sáng/tối
+        c.strokeStyle = "#8b5cf6";
+        c.lineWidth = 1.5;
+        // Thân (vai -> chân)
+        c.beginPath();
+        c.moveTo(cx - shoulderHalf, neckY + headR * 0.3);
+        c.quadraticCurveTo(cx - shoulderHalf, groundY, cx - footHalf, groundY);
+        c.lineTo(cx + footHalf, groundY);
+        c.quadraticCurveTo(cx + shoulderHalf, groundY, cx + shoulderHalf, neckY + headR * 0.3);
+        c.closePath();
+        c.fill();
+        c.stroke();
+        // Đầu
+        c.beginPath();
+        c.arc(cx, headCy, headR, 0, 2 * Math.PI);
+        c.fill();
+        c.stroke();
+        c.restore();
+    }
+
     function drawCanvas(distance_m, bdHeight_m, camHeight_m, tiltRad, alpha, isValid) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const labelColor = getLabelColor();
 
         const width = canvas.width;
         const height = canvas.height;
@@ -269,7 +309,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.strokeStyle = "#1d4ed8";
         ctx.stroke();
 
-        ctx.fillStyle = "#1e293b";
+        ctx.fillStyle = labelColor;
         ctx.font = "bold 12px sans-serif";
         ctx.textAlign = "right";
         ctx.fillText(`Backdrop`, bdStartX - 10, bdTopY + 10);
@@ -286,7 +326,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ctx.strokeStyle = "#b91c1c";
         ctx.stroke();
         
-        ctx.fillStyle = "#1e293b";
+        ctx.fillStyle = labelColor;
         ctx.textAlign = "left";
         ctx.fillText(`Camera`, camX + 10, camY - 15);
         ctx.fillText(`(H: ${camHeight_m.toFixed(1)}m)`, camX + 10, camY);
@@ -341,6 +381,18 @@ document.addEventListener("DOMContentLoaded", () => {
             ctx.textAlign = "center";
             ctx.font = "bold 14px sans-serif";
             ctx.fillText(`${distance_m.toFixed(2)}m`, toX(distance_m / 2), toY(groundYOffset - 0.15));
+
+            // --- Demo: 2 người cao 1.65m đứng gần backdrop để hình dung tỉ lệ ---
+            const PERSON_H = 1.65;
+            const personHpx = PERSON_H * scale;
+            const p1x = Math.min(0.6, distance_m * 0.25);  // người trước
+            const p2x = Math.min(1.0, distance_m * 0.42);  // người sau
+            drawPerson(ctx, toX(p2x), toY(0), personHpx);
+            drawPerson(ctx, toX(p1x), toY(0), personHpx);
+            ctx.fillStyle = labelColor;
+            ctx.textAlign = "left";
+            ctx.font = "bold 11px sans-serif";
+            ctx.fillText("Người 1.65m", toX(p1x) + personHpx * 0.14, toY(PERSON_H) - 4);
         } else {
             ctx.fillStyle = "#ef4444";
             ctx.textAlign = "center";
@@ -479,6 +531,12 @@ document.addEventListener("DOMContentLoaded", () => {
             // Text is placed near the top ray center
             frontCtx.fillText("Vùng Camera", toX(0), toY(hitPoints[0].y) - 20);
             frontCtx.fillText("Nhìn Thấy", toX(0), toY(hitPoints[0].y) - 8);
+
+            // --- Demo: 2 người cao 1.65m đứng cạnh nhau trước backdrop ---
+            const PERSON_H = 1.65;
+            const personHpx = PERSON_H * scale;
+            drawPerson(frontCtx, toX(-0.4), toY(0), personHpx);
+            drawPerson(frontCtx, toX(0.4), toY(0), personHpx);
         } else {
             frontCtx.fillStyle = "#ef4444";
             frontCtx.textAlign = "center";

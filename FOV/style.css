@@ -40,16 +40,21 @@
 
 [data-theme="dark"] .form-group input,
 [data-theme="dark"] .form-group select {
-    background: rgba(255,255,255,0.05);
-    border-color: rgba(255,255,255,0.1);
-    color: var(--text-main);
+    background: #282a2c;
+    border-color: rgba(255,255,255,0.14);
+    color: #e3e3e3;
+}
+/* Danh sách option khi bung ra (sửa nền trắng khó đọc trong dark mode) */
+[data-theme="dark"] .form-group select option {
+    background: #282a2c;
+    color: #e3e3e3;
 }
 
 .form-group input:focus,
 .form-group select:focus {
     outline: none;
     border-color: var(--primary);
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+    box-shadow: 0 0 0 3px var(--primary-ring, rgba(6,157,203,0.22));
 }
 
 .result-cards {
