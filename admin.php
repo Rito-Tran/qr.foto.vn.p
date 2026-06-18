@@ -93,29 +93,42 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
     if ($action === 'update_settings') {
         // Handle file uploads for settings
+        $uploadErrors = [];
         foreach ($_FILES as $inputName => $fileInfo) {
-            if (strpos($inputName, 'file_settings_') === 0 && $fileInfo['error'] === UPLOAD_ERR_OK) {
-                $settingKey = substr($inputName, strlen('file_settings_'));
-                $uploadDir = __DIR__ . '/uploads/brand/';
-                if (!file_exists($uploadDir)) {
-                    @mkdir($uploadDir, 0755, true);
-                }
-                $ext = strtolower(pathinfo($fileInfo['name'], PATHINFO_EXTENSION));
-                $allowed = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'ico'];
-                if (in_array($ext, $allowed)) {
-                    $filename = $settingKey . '_' . time() . '.' . $ext;
-                    if (move_uploaded_file($fileInfo['tmp_name'], $uploadDir . $filename)) {
-                        $_POST['settings'][$settingKey] = 'uploads/brand/' . $filename;
-                    }
-                }
+            if (strpos($inputName, 'file_settings_') !== 0) continue;
+            if ($fileInfo['error'] === UPLOAD_ERR_NO_FILE) continue; // không chọn file thì bỏ qua
+            $settingKey = substr($inputName, strlen('file_settings_'));
+            if ($fileInfo['error'] !== UPLOAD_ERR_OK) {
+                $uploadErrors[] = "$settingKey: lỗi tải lên (mã #{$fileInfo['error']}, có thể file quá lớn)";
+                continue;
+            }
+            $uploadDir = __DIR__ . '/uploads/brand/';
+            if (!file_exists($uploadDir)) {
+                @mkdir($uploadDir, 0755, true);
+            }
+            $ext = strtolower(pathinfo($fileInfo['name'], PATHINFO_EXTENSION));
+            $allowed = ['jpg', 'jpeg', 'png', 'gif', 'svg', 'webp', 'ico'];
+            if (!in_array($ext, $allowed)) {
+                $uploadErrors[] = "$settingKey: định dạng .$ext không được phép";
+                continue;
+            }
+            $filename = $settingKey . '_' . time() . '.' . $ext;
+            if (move_uploaded_file($fileInfo['tmp_name'], $uploadDir . $filename)) {
+                $_POST['settings'][$settingKey] = 'uploads/brand/' . $filename;
+            } else {
+                $uploadErrors[] = "$settingKey: không ghi được file (kiểm tra quyền CHMOD thư mục uploads/brand)";
             }
         }
 
         $stmt = $db->prepare("UPDATE site_settings SET setting_value = ? WHERE setting_key = ?");
         foreach ($_POST['settings'] as $key => $value) {
+            // Bỏ qua nếu vẫn là chuỗi placeholder do chưa upload xong (tránh lưu nhầm vào đường dẫn)
+            if (is_string($value) && strpos($value, 'Đã chọn tệp:') === 0) {
+                continue;
+            }
             $stmt->execute([$value, $key]);
         }
-        $msg = "Cập nhật cấu hình thành công!";
+        $msg = "Cập nhật cấu hình thành công!" . (!empty($uploadErrors) ? " ⚠️ Một số ảnh không tải lên được — " . implode('; ', $uploadErrors) : "");
         $siteSettings = getSiteSettings($db); // Refresh
     } elseif ($action === 'update_role') {
         $uid = (int)$_POST['user_id'];
@@ -879,11 +892,37 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                         <label style="display: block; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars($b['description'] ?? '') ?> (<?= $b['setting_key'] ?>)</label>
                         <?php if(in_array($b['setting_key'], ['site_footer', 'site_editor_placeholder', 'site_editor_hint', 'site_dashboard_hint'])): ?>
                             <textarea name="settings[<?= $b['setting_key'] ?>]" rows="<?= $b['setting_key'] === 'site_footer' ? 5 : 3 ?>" style="width: 100%; max-width: 500px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-strong); font-family: <?= $b['setting_key'] === 'site_footer' ? 'monospace' : 'inherit' ?>; resize: vertical;"><?= htmlspecialchars($b['setting_value'] ?? '') ?></textarea>
-                        <?php elseif(in_array($b['setting_key'], ['site_logo', 'site_favicon'])): ?>
-                            <div style="display:flex; gap:10px; max-width: 500px;">
-                                <input type="text" name="settings[<?= $b['setting_key'] ?>]" id="input_<?= $b['setting_key'] ?>" value="<?= htmlspecialchars($b['setting_value'] ?? '') ?>" style="flex:1; padding: 10px; border-radius: 6px; border: 1px solid var(--border-strong);" placeholder="Nhập link hoặc tải lên...">
-                                <input type="file" name="file_settings_<?= $b['setting_key'] ?>" accept="image/*" style="display:none;" id="file_<?= $b['setting_key'] ?>" onchange="if(this.files[0]) document.getElementById('input_<?= $b['setting_key'] ?>').value = 'Đã chọn tệp: ' + this.files[0].name">
-                                <button type="button" class="btn btn-outline" style="white-space:nowrap; padding: 10px;" onclick="document.getElementById('file_<?= $b['setting_key'] ?>').click()">Upload File</button>
+                        <?php elseif(in_array($b['setting_key'], ['site_logo', 'site_favicon'])):
+                            $curVal = $b['setting_value'] ?? '';
+                            $key = $b['setting_key'];
+                        ?>
+                            <div style="max-width: 500px;">
+                                <?php if(!empty($curVal)): ?>
+                                <div style="margin-bottom:8px; display:flex; align-items:center; gap:10px;">
+                                    <img src="<?= htmlspecialchars($curVal) ?>" alt="preview" style="height:44px; max-width:160px; object-fit:contain; background:var(--surface-2); border:1px solid var(--border); border-radius:8px; padding:4px;">
+                                    <span style="font-size:0.8rem; color:var(--text-muted); word-break:break-all;"><?= htmlspecialchars($curVal) ?></span>
+                                </div>
+                                <?php endif; ?>
+                                <div style="display:flex; gap:10px;">
+                                    <input type="text" name="settings[<?= $key ?>]" id="input_<?= $key ?>" value="<?= htmlspecialchars($curVal) ?>" style="flex:1; padding: 10px; border-radius: 6px; border: 1px solid var(--border-strong);" placeholder="Nhập link hoặc tải lên...">
+                                    <input type="file" name="file_settings_<?= $key ?>" accept="image/*" style="display:none;" id="file_<?= $key ?>" onchange="if(this.files[0]) document.getElementById('fname_<?= $key ?>').textContent = '📎 ' + this.files[0].name + ' (bấm Lưu để tải lên)';">
+                                    <button type="button" class="btn btn-outline" style="white-space:nowrap; padding: 10px;" onclick="document.getElementById('file_<?= $key ?>').click()">Upload File</button>
+                                </div>
+                                <span id="fname_<?= $key ?>" style="font-size:0.8rem; color:var(--primary); display:block; margin-top:6px;"></span>
+                                <?php
+                                    $brandDir = __DIR__ . '/uploads/brand/';
+                                    $brandFiles = is_dir($brandDir) ? array_values(array_filter(scandir($brandDir), fn($f) => preg_match('/\.(png|jpe?g|gif|svg|webp|ico)$/i', $f))) : [];
+                                    if($brandFiles):
+                                ?>
+                                <div style="margin-top:10px;">
+                                    <div style="font-size:0.8rem; color:var(--text-muted); margin-bottom:6px;">Chọn lại ảnh đã upload:</div>
+                                    <div style="display:flex; flex-wrap:wrap; gap:8px;">
+                                        <?php foreach(array_reverse($brandFiles) as $bf): $bp = 'uploads/brand/' . $bf; ?>
+                                        <img src="<?= htmlspecialchars($bp) ?>" title="<?= htmlspecialchars($bf) ?>" onclick="document.getElementById('input_<?= $key ?>').value='<?= htmlspecialchars($bp, ENT_QUOTES) ?>'; document.getElementById('fname_<?= $key ?>').textContent='✓ Đã chọn: <?= htmlspecialchars($bf, ENT_QUOTES) ?>';" style="height:40px; width:40px; object-fit:contain; background:var(--surface-2); border:1px solid var(--border); border-radius:6px; padding:3px; cursor:pointer;">
+                                        <?php endforeach; ?>
+                                    </div>
+                                </div>
+                                <?php endif; ?>
                             </div>
                         <?php else: ?>
                             <input type="text" name="settings[<?= $b['setting_key'] ?>]" value="<?= htmlspecialchars($b['setting_value'] ?? '') ?>" style="width: 100%; max-width: 500px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-strong);" placeholder="Để trống nếu không dùng...">
