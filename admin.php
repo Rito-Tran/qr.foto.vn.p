@@ -29,7 +29,7 @@ try { $db->exec("ALTER TABLE notes ADD COLUMN seo_title VARCHAR(255) NULL"); } c
 try { $db->exec("ALTER TABLE notes ADD COLUMN seo_image VARCHAR(255) NULL"); } catch (Exception $e) {}
 
 // Ensure site_footer setting exists
-$db->exec("INSERT IGNORE INTO site_settings (setting_key, setting_value, description) VALUES ('site_footer', '<p style=\"color: #666; font-size: 0.9rem; line-height: 1.6;\">© 2026 <strong>QR.foto.vn</strong> - Nền tảng ghi chú chia sẻ siêu tốc.<br><a href=\"#\" style=\"color: #888; text-decoration: none; margin: 0 10px;\">Về chúng tôi</a> | <a href=\"#\" style=\"color: #888; text-decoration: none; margin: 0 10px;\">Điều khoản</a> | <a href=\"#\" style=\"color: #888; text-decoration: none; margin: 0 10px;\">Bảo mật</a></p>', 'Nội dung Footer (Hỗ trợ mã HTML)')");
+$db->exec("INSERT IGNORE INTO site_settings (setting_key, setting_value, description) VALUES ('site_footer', '<p style=\"color: var(--text-muted); font-size: 0.9rem; line-height: 1.6;\">© 2026 <strong>QR.foto.vn</strong> - Nền tảng ghi chú chia sẻ siêu tốc.<br><a href=\"#\" style=\"color: #888; text-decoration: none; margin: 0 10px;\">Về chúng tôi</a> | <a href=\"#\" style=\"color: #888; text-decoration: none; margin: 0 10px;\">Điều khoản</a> | <a href=\"#\" style=\"color: #888; text-decoration: none; margin: 0 10px;\">Bảo mật</a></p>', 'Nội dung Footer (Hỗ trợ mã HTML)')");
 
 // Create pages table
 $db->exec("CREATE TABLE IF NOT EXISTS `pages` (
@@ -328,20 +328,20 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
         .main-content { flex: 1; padding: 30px; overflow-y: auto; }
         .form-group { margin-bottom: 15px; }
         .form-group label { display: block; margin-bottom: 5px; font-weight: 600; color: var(--text-main); }
-        .form-group input, .form-group select { width: 100%; max-width: 500px; padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-family: inherit; }
+        .form-group input, .form-group select { width: 100%; max-width: 500px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-strong); font-family: inherit; }
         [data-theme="dark"] .form-group input, [data-theme="dark"] .form-group select { background: #282a2c; color: #e3e3e3; border: 1px solid #444; }
-        .table { width: 100%; border-collapse: collapse; margin-top: 15px; background: #fff; border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
-        .table th, .table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid #eee; color: #444; }
-        .table th { background: #f8f9fa; color: #333; }
+        .table { width: 100%; border-collapse: collapse; margin-top: 15px; background: var(--surface); border-radius: 8px; overflow: hidden; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .table th, .table td { padding: 12px 15px; text-align: left; border-bottom: 1px solid var(--border); color: var(--text-muted); }
+        .table th { background: var(--surface-2); color: var(--text-main); }
         [data-theme="dark"] .table { background: #1e1f20; }
         [data-theme="dark"] .table th { background: #282a2c; color: #e3e3e3; border-bottom: 1px solid #333; }
         [data-theme="dark"] .table td { border-bottom: 1px solid #333; color: #e3e3e3; }
         .card-stats { display: flex; gap: 20px; margin-bottom: 30px; }
-        .card { flex: 1; background: #fff; padding: 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
+        .card { flex: 1; background: var(--surface); padding: 20px; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); }
         [data-theme="dark"] .card { background: #1e1f20; box-shadow: none; border: 1px solid #333; }
-        .card h3 { margin-bottom: 10px; color: #666; font-size: 1rem; }
+        .card h3 { margin-bottom: 10px; color: var(--text-muted); font-size: 1rem; }
         [data-theme="dark"] .card h3 { color: #9aa0a6; }
-        .card p { font-size: 2rem; font-weight: 600; color: #333; }
+        .card p { font-size: 2rem; font-weight: 600; color: var(--text-main); }
         [data-theme="dark"] .card p { color: #e3e3e3; }
         @media (max-width: 768px) { .admin-layout { flex-direction: column; } .sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--glass-border); } }
     </style>
@@ -396,25 +396,25 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                 </div>
                 
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-top: 20px; margin-bottom: 30px;">
-                    <div style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid var(--primary);">
-                        <h3 style="margin: 0; color: #666; font-size: 0.95rem;">Tổng số Ghi chú</h3>
-                        <p style="margin: 10px 0 0 0; font-size: 2.2rem; font-weight: 700; color: #333;"><?= number_format($totalNotes) ?></p>
+                    <div style="background: var(--surface); padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid var(--primary);">
+                        <h3 style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">Tổng số Ghi chú</h3>
+                        <p style="margin: 10px 0 0 0; font-size: 2.2rem; font-weight: 700; color: var(--text-main);"><?= number_format($totalNotes) ?></p>
                     </div>
-                    <div style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid #ff9800;">
-                        <h3 style="margin: 0; color: #666; font-size: 0.95rem;">Note Khách (Vãng lai)</h3>
-                        <p style="margin: 10px 0 0 0; font-size: 2.2rem; font-weight: 700; color: #333;"><?= number_format($guestNotes) ?></p>
+                    <div style="background: var(--surface); padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid #ff9800;">
+                        <h3 style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">Note Khách (Vãng lai)</h3>
+                        <p style="margin: 10px 0 0 0; font-size: 2.2rem; font-weight: 700; color: var(--text-main);"><?= number_format($guestNotes) ?></p>
                     </div>
-                    <div style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid #4caf50;">
-                        <h3 style="margin: 0; color: #666; font-size: 0.95rem;">Tổng Người dùng</h3>
-                        <p style="margin: 10px 0 0 0; font-size: 2.2rem; font-weight: 700; color: #333;"><?= number_format($totalUsers) ?></p>
+                    <div style="background: var(--surface); padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid #4caf50;">
+                        <h3 style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">Tổng Người dùng</h3>
+                        <p style="margin: 10px 0 0 0; font-size: 2.2rem; font-weight: 700; color: var(--text-main);"><?= number_format($totalUsers) ?></p>
                     </div>
-                    <div style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid #9c27b0;">
-                        <h3 style="margin: 0; color: #666; font-size: 0.95rem;">Tổng số Ảnh</h3>
-                        <p style="margin: 10px 0 0 0; font-size: 2.2rem; font-weight: 700; color: #333;"><?= number_format($totalImages) ?></p>
+                    <div style="background: var(--surface); padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid #9c27b0;">
+                        <h3 style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">Tổng số Ảnh</h3>
+                        <p style="margin: 10px 0 0 0; font-size: 2.2rem; font-weight: 700; color: var(--text-main);"><?= number_format($totalImages) ?></p>
                     </div>
-                    <div style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid #e91e63;">
-                        <h3 style="margin: 0; color: #666; font-size: 0.95rem;">Tổng Dung lượng Data</h3>
-                        <p style="margin: 10px 0 0 0; font-size: 2.2rem; font-weight: 700; color: #333;"><?= $sizeFormatted ?></p>
+                    <div style="background: var(--surface); padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05); border-left: 5px solid #e91e63;">
+                        <h3 style="margin: 0; color: var(--text-muted); font-size: 0.95rem;">Tổng Dung lượng Data</h3>
+                        <p style="margin: 10px 0 0 0; font-size: 2.2rem; font-weight: 700; color: var(--text-main);"><?= $sizeFormatted ?></p>
                     </div>
                 </div>
 
@@ -439,14 +439,14 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                 }
                 ?>
                 <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 20px; margin-bottom: 30px;">
-                    <div style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
-                        <h3 style="margin: 0 0 15px 0; color: #666; font-size: 1rem;">Biểu đồ Ghi chú theo tuần</h3>
+                    <div style="background: var(--surface); padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <h3 style="margin: 0 0 15px 0; color: var(--text-muted); font-size: 1rem;">Biểu đồ Ghi chú theo tuần</h3>
                         <div style="position: relative; height: 250px;">
                             <canvas id="notesChart"></canvas>
                         </div>
                     </div>
-                    <div style="background: #fff; padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
-                        <h3 style="margin: 0 0 15px 0; color: #666; font-size: 1rem;">Tỉ lệ Người dùng</h3>
+                    <div style="background: var(--surface); padding: 20px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.05);">
+                        <h3 style="margin: 0 0 15px 0; color: var(--text-muted); font-size: 1rem;">Tỉ lệ Người dùng</h3>
                         <div style="position: relative; height: 250px;">
                             <canvas id="usersChart"></canvas>
                         </div>
@@ -525,7 +525,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                     <form method="GET" style="display: flex; gap: 10px; align-items: center;">
                         <input type="hidden" name="page" value="users">
                         <label style="font-weight: 600;">Lọc theo quyền:</label>
-                        <select name="role" onchange="this.form.submit()" style="padding: 6px; border-radius: 6px; border: 1px solid #ccc;">
+                        <select name="role" onchange="this.form.submit()" style="padding: 6px; border-radius: 6px; border: 1px solid var(--border-strong);">
                             <option value="all" <?= $filterRole === 'all' ? 'selected' : '' ?>>Tất cả</option>
                             <option value="free" <?= $filterRole === 'free' ? 'selected' : '' ?>>Thành viên thường (Free)</option>
                             <option value="vip" <?= $filterRole === 'vip' ? 'selected' : '' ?>>Thành viên VIP</option>
@@ -571,7 +571,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                                 <input type="hidden" name="action" value="reset_user_password">
                                 <?= csrfField() ?>
                                 <input type="hidden" name="user_id" value="<?= $u['id'] ?>">
-                                <input type="text" name="new_password" placeholder="Mật khẩu mới" required style="width: 120px; padding: 4px; border-radius: 4px; border: 1px solid #ccc;">
+                                <input type="text" name="new_password" placeholder="Mật khẩu mới" required style="width: 120px; padding: 4px; border-radius: 4px; border: 1px solid var(--border-strong);">
                                 <button type="submit" class="btn btn-outline text-red" style="padding: 2px 8px; font-size: 0.8rem;" onclick="return confirm('Đặt lại mật khẩu cho user này?')">Đổi</button>
                             </form>
                         </td>
@@ -614,7 +614,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                     <form method="GET" style="display: flex; gap: 10px; align-items: center;">
                         <input type="hidden" name="page" value="notes">
                         <label style="font-weight: 600;">Sắp xếp theo:</label>
-                        <select name="sort" onchange="this.form.submit()" style="padding: 6px; border-radius: 6px; border: 1px solid #ccc;">
+                        <select name="sort" onchange="this.form.submit()" style="padding: 6px; border-radius: 6px; border: 1px solid var(--border-strong);">
                             <option value="newest" <?= $sort === 'newest' ? 'selected' : '' ?>>Mới nhất</option>
                             <option value="oldest" <?= $sort === 'oldest' ? 'selected' : '' ?>>Cũ nhất</option>
                             <option value="size_desc" <?= $sort === 'size_desc' ? 'selected' : '' ?>>Dung lượng lớn nhất</option>
@@ -657,7 +657,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                             <td><?= $n['views'] ?></td>
                             <td>
                                 <div style="display:inline-flex; gap: 5px;">
-                                    <input type="text" placeholder="<?= $n['password'] ? '(Đang khóa)' : 'Khóa Note' ?>" style="width: 100px; padding: 4px; border-radius: 4px; border: 1px solid #ccc; font-size: 0.8rem;" onchange="document.getElementById('hidden_pwd_<?= $n['id'] ?>').value = this.value;">
+                                    <input type="text" placeholder="<?= $n['password'] ? '(Đang khóa)' : 'Khóa Note' ?>" style="width: 100px; padding: 4px; border-radius: 4px; border: 1px solid var(--border-strong); font-size: 0.8rem;" onchange="document.getElementById('hidden_pwd_<?= $n['id'] ?>').value = this.value;">
                                     <button type="submit" form="form_pwd_<?= $n['id'] ?>" class="btn btn-outline" style="padding: 2px 8px; font-size: 0.8rem;" onclick="return confirm('Thay đổi bảo mật của note này?')">Lưu</button>
                                 </div>
                             </td>
@@ -731,18 +731,18 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                             
                             <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">Đường dẫn (Slug):</label>
                             <div style="display:flex; align-items:center; gap:5px; margin-bottom:12px;">
-                                <span style="font-size:0.9rem; color:#666;">/</span>
-                                <input type="text" id="editShortlinkSlugAdmin" name="slug" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd;" required>
+                                <span style="font-size:0.9rem; color:var(--text-muted);">/</span>
+                                <input type="text" id="editShortlinkSlugAdmin" name="slug" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong);" required>
                             </div>
                             
                             <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px;">URL Gốc (Đích):</label>
-                            <input type="url" id="editShortlinkOriginalAdmin" name="original_url" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:12px;" required>
+                            <input type="url" id="editShortlinkOriginalAdmin" name="original_url" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:12px;" required>
                             
                             <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px; color:var(--text-muted);">Tiêu đề SEO:</label>
-                            <input type="text" id="editShortlinkSeoTitleAdmin" name="seo_title" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:12px;" placeholder="Tùy chọn">
+                            <input type="text" id="editShortlinkSeoTitleAdmin" name="seo_title" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:12px;" placeholder="Tùy chọn">
                             
                             <label style="display:block; font-size:0.85rem; font-weight:600; margin-bottom:4px; color:var(--text-muted);">Ảnh Banner SEO:</label>
-                            <input type="url" id="editShortlinkSeoImageAdmin" name="seo_image" style="width:100%; padding:10px; border-radius:8px; border:1px solid #ddd; margin-bottom:15px;" placeholder="Tùy chọn">
+                            <input type="url" id="editShortlinkSeoImageAdmin" name="seo_image" style="width:100%; padding:10px; border-radius:8px; border:1px solid var(--border-strong); margin-bottom:15px;" placeholder="Tùy chọn">
                             
                             <button type="submit" class="btn btn-primary w-100">Lưu thay đổi</button>
                         </form>
@@ -853,12 +853,12 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                     <div class="form-group" style="margin-bottom: 25px;">
                         <label><?= htmlspecialchars($s['description'] ?? '') ?> (<?= $s['setting_key'] ?>)</label>
                         <?php if ($s['setting_key'] === 'site_seo_view_track'): ?>
-                            <select name="settings[<?= $s['setting_key'] ?>]" style="width: 100%; max-width: 300px; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-size: 1rem;">
+                            <select name="settings[<?= $s['setting_key'] ?>]" style="width: 100%; max-width: 300px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-strong); font-size: 1rem;">
                                 <option value="1" <?= $s['setting_value'] == '1' ? 'selected' : '' ?>>✅ BẬT (Khuyên dùng cho Web thường)</option>
                                 <option value="0" <?= $s['setting_value'] == '0' ? 'selected' : '' ?>>❌ TẮT (Chống sập Database khi chạy Sự kiện Fest)</option>
                             </select>
                         <?php else: ?>
-                            <textarea name="settings[<?= $s['setting_key'] ?>]" rows="7" style="width: 100%; max-width: 800px; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-family: monospace; font-size: 0.9rem; line-height: 1.4;"><?= htmlspecialchars($s['setting_value'] ?? '') ?></textarea>
+                            <textarea name="settings[<?= $s['setting_key'] ?>]" rows="7" style="width: 100%; max-width: 800px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-strong); font-family: monospace; font-size: 0.9rem; line-height: 1.4;"><?= htmlspecialchars($s['setting_value'] ?? '') ?></textarea>
                         <?php endif; ?>
                     </div>
                     <?php endforeach; ?>
@@ -878,19 +878,19 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                     <div class="form-group" style="margin-bottom: 15px;">
                         <label style="display: block; margin-bottom: 5px; font-weight: 600;"><?= htmlspecialchars($b['description'] ?? '') ?> (<?= $b['setting_key'] ?>)</label>
                         <?php if(in_array($b['setting_key'], ['site_footer', 'site_editor_placeholder', 'site_editor_hint', 'site_dashboard_hint'])): ?>
-                            <textarea name="settings[<?= $b['setting_key'] ?>]" rows="<?= $b['setting_key'] === 'site_footer' ? 5 : 3 ?>" style="width: 100%; max-width: 500px; padding: 10px; border-radius: 6px; border: 1px solid #ccc; font-family: <?= $b['setting_key'] === 'site_footer' ? 'monospace' : 'inherit' ?>; resize: vertical;"><?= htmlspecialchars($b['setting_value'] ?? '') ?></textarea>
+                            <textarea name="settings[<?= $b['setting_key'] ?>]" rows="<?= $b['setting_key'] === 'site_footer' ? 5 : 3 ?>" style="width: 100%; max-width: 500px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-strong); font-family: <?= $b['setting_key'] === 'site_footer' ? 'monospace' : 'inherit' ?>; resize: vertical;"><?= htmlspecialchars($b['setting_value'] ?? '') ?></textarea>
                         <?php elseif(in_array($b['setting_key'], ['site_logo', 'site_favicon'])): ?>
                             <div style="display:flex; gap:10px; max-width: 500px;">
-                                <input type="text" name="settings[<?= $b['setting_key'] ?>]" id="input_<?= $b['setting_key'] ?>" value="<?= htmlspecialchars($b['setting_value'] ?? '') ?>" style="flex:1; padding: 10px; border-radius: 6px; border: 1px solid #ccc;" placeholder="Nhập link hoặc tải lên...">
+                                <input type="text" name="settings[<?= $b['setting_key'] ?>]" id="input_<?= $b['setting_key'] ?>" value="<?= htmlspecialchars($b['setting_value'] ?? '') ?>" style="flex:1; padding: 10px; border-radius: 6px; border: 1px solid var(--border-strong);" placeholder="Nhập link hoặc tải lên...">
                                 <input type="file" name="file_settings_<?= $b['setting_key'] ?>" accept="image/*" style="display:none;" id="file_<?= $b['setting_key'] ?>" onchange="if(this.files[0]) document.getElementById('input_<?= $b['setting_key'] ?>').value = 'Đã chọn tệp: ' + this.files[0].name">
                                 <button type="button" class="btn btn-outline" style="white-space:nowrap; padding: 10px;" onclick="document.getElementById('file_<?= $b['setting_key'] ?>').click()">Upload File</button>
                             </div>
                         <?php else: ?>
-                            <input type="text" name="settings[<?= $b['setting_key'] ?>]" value="<?= htmlspecialchars($b['setting_value'] ?? '') ?>" style="width: 100%; max-width: 500px; padding: 10px; border-radius: 6px; border: 1px solid #ccc;" placeholder="Để trống nếu không dùng...">
+                            <input type="text" name="settings[<?= $b['setting_key'] ?>]" value="<?= htmlspecialchars($b['setting_value'] ?? '') ?>" style="width: 100%; max-width: 500px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-strong);" placeholder="Để trống nếu không dùng...">
                         <?php endif; ?>
                     </div>
                     <?php endforeach; ?>
-                    <div style="margin-top: 20px; font-size: 0.9rem; color: #666;">
+                    <div style="margin-top: 20px; font-size: 0.9rem; color: var(--text-muted);">
                         <p><b>Gợi ý Google Font:</b> Nhập "Inter", "Roboto", "Open Sans", "Oswald", "Outfit"...</p>
                     </div>
                     <button type="submit" class="btn btn-primary" style="margin-top: 15px;">Lưu Giao diện</button>
@@ -916,7 +916,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                 </div>
 
                 <?php if($isFormView): ?>
-                <form method="POST" style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin-bottom: 30px;">
+                <form method="POST" style="background: var(--surface-2); padding: 20px; border-radius: 8px; margin-bottom: 30px;">
                     <h3><?= $editPage ? 'Chỉnh sửa Trang' : 'Tạo Trang Mới' ?></h3>
                     <input type="hidden" name="action" value="<?= $editPage ? 'update_page' : 'create_page' ?>">
                     <?= csrfField() ?>
@@ -925,7 +925,7 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                     <div class="form-group">
                         <label>Đường dẫn (Slug)</label>
                         <input type="text" name="slug" value="<?= htmlspecialchars($editPage['slug'] ?? '') ?>" placeholder="VD: bao-mat, dieu-khoan..." required>
-                        <small style="color:#666;">Sẽ hiển thị thành: <?= $_SERVER['HTTP_HOST'] ?? 'QR.foto.vn' ?>/slug-cua-ban</small>
+                        <small style="color:var(--text-muted);">Sẽ hiển thị thành: <?= $_SERVER['HTTP_HOST'] ?? 'QR.foto.vn' ?>/slug-cua-ban</small>
                     </div>
                     <div class="form-group">
                         <label>Tiêu đề (Title)</label>
@@ -1078,16 +1078,16 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                     
                     <div style="margin-top: 15px; padding: 15px; background: #e9ecef; border-radius: 6px;">
                         <p><b>Cron Job URL:</b> Nếu bạn chọn tự động (Hàng ngày/Tuần...), hãy dán lệnh này vào Cron Job của cPanel (Chạy 1 lần/ngày):</p>
-                        <code style="display:block; padding: 10px; background: #fff; margin-top: 5px; word-break: break-all; border: 1px solid #ccc;">
+                        <code style="display:block; padding: 10px; background: var(--surface); margin-top: 5px; word-break: break-all; border: 1px solid var(--border-strong);">
                             curl -s "<?= (isset($_SERVER['HTTPS']) && $_SERVER['HTTPS']==='on' ? 'https' : 'http') ?>://<?= $_SERVER['HTTP_HOST'] ?>/api/backup.php?token=<?= htmlspecialchars($bSettings['backup_cron_token'] ?? '') ?>"
                         </code>
-                        <p style="margin-top: 10px; font-size: 0.9rem; color: #666;">Lần sao lưu cuối: <?= !empty($bSettings['backup_last_run']) ? date('d/m/Y H:i:s', $bSettings['backup_last_run']) : 'Chưa từng chạy' ?></p>
+                        <p style="margin-top: 10px; font-size: 0.9rem; color: var(--text-muted);">Lần sao lưu cuối: <?= !empty($bSettings['backup_last_run']) ? date('d/m/Y H:i:s', $bSettings['backup_last_run']) : 'Chưa từng chạy' ?></p>
                     </div>
                 </div>
 
                 <div class="card" style="margin-bottom: 20px; border-left: 5px solid var(--primary);">
                     <h3>Khôi phục dữ liệu từ máy tính (.zip)</h3>
-                    <p style="font-size: 0.85rem; color: #666; margin-bottom: 10px;">
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 10px;">
                         ⚠️ <b>LƯU Ý QUAN TRỌNG:</b> Quá trình này sẽ thay thế toàn bộ Cơ sở dữ liệu hiện tại (bao gồm cấu hình cài đặt, ghi chú, người dùng, trang tĩnh) và giải nén phục hồi các file ảnh trong thư mục <code>uploads/</code>. Để đảm bảo an toàn, các file mã nguồn PHP sẽ được giữ nguyên.
                     </p>
                     <form id="uploadRestoreForm" method="POST" enctype="multipart/form-data" onsubmit="return handleUploadRestore(event)">
@@ -1241,12 +1241,12 @@ if (isset($_GET['action']) && $_GET['action'] === 'run_image_cleanup') {
                     <?= csrfField() ?>
                     <div class="form-group" style="margin-bottom: 20px;">
                         <label>Tiêu đề Công cụ FOV</label>
-                        <input type="text" name="settings[fov_title]" value="<?= htmlspecialchars($fovSettings['fov_title'] ?? '') ?>" style="width: 100%; max-width: 600px; padding: 10px; border-radius: 6px; border: 1px solid #ccc;">
+                        <input type="text" name="settings[fov_title]" value="<?= htmlspecialchars($fovSettings['fov_title'] ?? '') ?>" style="width: 100%; max-width: 600px; padding: 10px; border-radius: 6px; border: 1px solid var(--border-strong);">
                     </div>
                     <div class="form-group" style="margin-bottom: 20px;">
                         <label>Nội dung Footer (Hỗ trợ HTML)</label>
-                        <textarea name="settings[fov_footer]" rows="5" style="width: 100%; max-width: 800px; padding: 12px; border-radius: 8px; border: 1px solid #ccc; font-family: monospace;"><?= htmlspecialchars($fovSettings['fov_footer'] ?? '') ?></textarea>
-                        <p style="font-size: 0.85rem; color: #666; margin-top: 5px;">Ví dụ: &lt;p&gt;Ghi chú: Kết quả mang tính tham khảo.&lt;/p&gt;</p>
+                        <textarea name="settings[fov_footer]" rows="5" style="width: 100%; max-width: 800px; padding: 12px; border-radius: 8px; border: 1px solid var(--border-strong); font-family: monospace;"><?= htmlspecialchars($fovSettings['fov_footer'] ?? '') ?></textarea>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 5px;">Ví dụ: &lt;p&gt;Ghi chú: Kết quả mang tính tham khảo.&lt;/p&gt;</p>
                     </div>
                     <button type="submit" class="btn btn-primary">Lưu cấu hình FOV</button>
                 </form>
