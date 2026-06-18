@@ -253,6 +253,51 @@ document.addEventListener("DOMContentLoaded", () => {
         c.restore();
     }
 
+    // Đường bo góc (an toàn cho mọi trình duyệt)
+    function roundRectPath(c, x, y, w, h, r) {
+        c.beginPath();
+        c.moveTo(x + r, y);
+        c.arcTo(x + w, y, x + w, y + h, r);
+        c.arcTo(x + w, y + h, x, y + h, r);
+        c.arcTo(x, y + h, x, y, r);
+        c.arcTo(x, y, x + w, y, r);
+        c.closePath();
+    }
+
+    // Vẽ icon máy ảnh nhìn nghiêng, ống kính chĩa sang trái (về phía backdrop).
+    // (x, y) = vị trí mặt kính = đúng điểm camera (tia sáng phát ra từ đây).
+    function drawSideCamera(c, x, y) {
+        const fill = "#ef4444";
+        const stroke = "#b91c1c";
+        c.save();
+        c.translate(x, y);
+        c.lineWidth = 1.5;
+        c.fillStyle = fill;
+        c.strokeStyle = stroke;
+        // Thân máy
+        roundRectPath(c, 8, -9, 20, 18, 3); c.fill(); c.stroke();
+        // Bướu ngắm/đèn trên nóc
+        roundRectPath(c, 13, -13, 9, 4, 1.5); c.fill(); c.stroke();
+        // Nút chụp
+        c.fillStyle = "#fca5a5";
+        roundRectPath(c, 23, -11, 3, 2, 1); c.fill();
+        // Ống kính (hình thang thuôn từ thân ra mặt kính bên trái)
+        c.fillStyle = fill;
+        c.beginPath();
+        c.moveTo(8, -6); c.lineTo(0, -7.5); c.lineTo(0, 7.5); c.lineTo(8, 6);
+        c.closePath(); c.fill(); c.stroke();
+        // Mặt kính
+        c.beginPath();
+        c.ellipse(0, 0, 2.6, 7, 0, 0, 2 * Math.PI);
+        c.fillStyle = "#e0f2fe"; c.fill();
+        c.strokeStyle = stroke; c.stroke();
+        // Ánh sáng phản trên kính
+        c.beginPath();
+        c.ellipse(-0.5, -2.5, 1, 2.2, 0, 0, 2 * Math.PI);
+        c.fillStyle = "rgba(255,255,255,0.75)"; c.fill();
+        c.restore();
+    }
+
     function drawCanvas(distance_m, bdHeight_m, camHeight_m, tiltRad, alpha, isValid) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const labelColor = getLabelColor();
@@ -319,17 +364,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const camX = toX(distance_m);
         const camY = toY(camHeight_m);
 
-        ctx.beginPath();
-        ctx.arc(camX, camY, 6, 0, 2 * Math.PI);
-        ctx.fillStyle = "#ef4444";
-        ctx.fill();
-        ctx.strokeStyle = "#b91c1c";
-        ctx.stroke();
-        
+        drawSideCamera(ctx, camX, camY);
+
         ctx.fillStyle = labelColor;
         ctx.textAlign = "left";
-        ctx.fillText(`Camera`, camX + 10, camY - 15);
-        ctx.fillText(`(H: ${camHeight_m.toFixed(1)}m)`, camX + 10, camY);
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText(`Camera`, camX + 32, camY - 6);
+        ctx.fillText(`(H: ${camHeight_m.toFixed(1)}m)`, camX + 32, camY + 9);
 
         if (isValid) {
             // Draw Optical Axis
