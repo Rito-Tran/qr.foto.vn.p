@@ -298,6 +298,32 @@ document.addEventListener("DOMContentLoaded", () => {
         c.restore();
     }
 
+    // Vẽ chân máy (tripod) đỡ camera: 3 chân xòe xuống mặt đất.
+    // (ax, ay) = đỉnh chân máy (ngay dưới thân camera); groundY = mặt đất (px).
+    function drawTripod(c, ax, ay, groundY) {
+        const h = groundY - ay;
+        if (h <= 6) return;
+        const feet = [ax - h * 0.42, ax + h * 0.05, ax + h * 0.42];
+        c.save();
+        c.strokeStyle = "#64748b";
+        c.fillStyle = "#475569";
+        c.lineWidth = 3;
+        c.lineCap = "round";
+        // 3 chân
+        c.beginPath();
+        feet.forEach(fx => { c.moveTo(ax, ay); c.lineTo(fx, groundY); });
+        c.stroke();
+        // Thanh giằng ngang giữa chân
+        c.lineWidth = 1.5;
+        c.beginPath();
+        c.moveTo(ax - h * 0.21, ay + h * 0.5);
+        c.lineTo(ax + h * 0.21, ay + h * 0.5);
+        c.stroke();
+        // Bàn chân
+        feet.forEach(fx => { c.beginPath(); c.arc(fx, groundY, 2.5, 0, 2 * Math.PI); c.fill(); });
+        c.restore();
+    }
+
     function drawCanvas(distance_m, bdHeight_m, camHeight_m, tiltRad, alpha, isValid) {
         ctx.clearRect(0, 0, canvas.width, canvas.height);
         const labelColor = getLabelColor();
@@ -364,6 +390,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const camX = toX(distance_m);
         const camY = toY(camHeight_m);
 
+        drawTripod(ctx, camX + 18, camY + 9, toY(0));
         drawSideCamera(ctx, camX, camY);
 
         ctx.fillStyle = labelColor;
