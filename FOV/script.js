@@ -31,8 +31,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // ===== Chia sẻ setup qua URL =====
     const shareLinkInput = document.getElementById("shareLinkInput");
+    const shortLinkInput = document.getElementById("shortLinkInput");
     const btnCopyShare = document.getElementById("btnCopyShare");
+    const btnCopyShort = document.getElementById("btnCopyShort");
+    const btnMakeShort = document.getElementById("btnMakeShort");
     const btnQrShare = document.getElementById("btnQrShare");
+    let shortCache = { paramUrl: "", shortUrl: "" }; // nhớ link gọn đã tạo để tránh tạo trùng
 
     // Tạo URL mang toàn bộ thông số đang chỉnh
     function buildShareURL() {
@@ -53,7 +57,14 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
     function updateShareLink() {
-        if (shareLinkInput) shareLinkInput.value = buildShareURL();
+        const url = buildShareURL();
+        if (shareLinkInput) shareLinkInput.value = url;
+        // Thông số đổi khác link gọn đã tạo => link gọn cũ không còn đúng, reset đi
+        if (shortCache.shortUrl && shortCache.paramUrl !== url) {
+            shortCache = { paramUrl: "", shortUrl: "" };
+            if (shortLinkInput) shortLinkInput.value = "";
+            if (btnCopyShort) btnCopyShort.style.display = "none";
+        }
     }
 
     // Đọc thông số từ URL (nếu có) và điền vào form
@@ -94,26 +105,69 @@ document.addEventListener("DOMContentLoaded", () => {
         return Promise.resolve();
     }
 
-    if (btnCopyShare) {
-        btnCopyShare.addEventListener("click", () => {
-            copyText(buildShareURL()).then(() => {
-                const old = btnCopyShare.innerHTML;
-                btnCopyShare.innerHTML = "✓ Đã copy";
-                setTimeout(() => { btnCopyShare.innerHTML = old; }, 1500);
-            });
-        });
+    function flashBtn(btn, text) {
+        const old = btn.innerHTML;
+        btn.innerHTML = text;
+        setTimeout(() => { btn.innerHTML = old; }, 1500);
     }
 
-    if (btnQrShare) {
-        btnQrShare.addEventListener("click", () => {
-            const url = buildShareURL();
-            const box = document.getElementById("fovQrBox");
-            box.innerHTML = "";
-            if (typeof QRCode !== "undefined") {
-                new QRCode(box, { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+    // Gọi API rút gọn sẵn có để tạo link gọn trỏ về link đầy đủ (có cache tránh tạo trùng)
+    async function makeShortLink() {
+        const paramUrl = buildShareURL();
+        if (shortCache.shortUrl && shortCache.paramUrl === paramUrl) return shortCache.shortUrl;
+        const oldLabel = btnMakeShort ? btnMakeShort.innerHTML : "";
+        if (btnMakeShort) { btnMakeShort.innerHTML = "⏳ Đang tạo..."; btnMakeShort.disabled = true; }
+        try {
+            const res = await fetch("../api/shorten.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ original_url: paramUrl, csrf_token: window.FOV_CSRF || "" })
+            });
+            const data = await res.json();
+            if (data && data.success && data.short_url) {
+                shortCache = { paramUrl: paramUrl, shortUrl: data.short_url };
+                if (shortLinkInput) shortLinkInput.value = data.short_url;
+                if (btnCopyShort) btnCopyShort.style.display = "";
+                return data.short_url;
             }
-            document.getElementById("fovQrUrl").textContent = url;
-            document.getElementById("fovQrModal").classList.remove("hidden");
+            alert((data && data.message) || "Không tạo được link rút gọn.");
+            return null;
+        } catch (e) {
+            alert("Lỗi kết nối khi tạo link rút gọn.");
+            return null;
+        } finally {
+            if (btnMakeShort) { btnMakeShort.innerHTML = oldLabel; btnMakeShort.disabled = false; }
+        }
+    }
+
+    function showQr(url) {
+        const box = document.getElementById("fovQrBox");
+        box.innerHTML = "";
+        if (typeof QRCode !== "undefined") {
+            new QRCode(box, { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+        }
+        document.getElementById("fovQrUrl").textContent = url;
+        document.getElementById("fovQrModal").classList.remove("hidden");
+    }
+
+    if (btnCopyShare) {
+        btnCopyShare.addEventListener("click", () => copyText(buildShareURL()).then(() => flashBtn(btnCopyShare, "✓ Đã copy")));
+    }
+    if (btnMakeShort) {
+        btnMakeShort.addEventListener("click", makeShortLink);
+    }
+    if (btnCopyShort) {
+        btnCopyShort.addEventListener("click", () => {
+            if (shortCache.shortUrl) copyText(shortCache.shortUrl).then(() => flashBtn(btnCopyShort, "✓ Đã copy"));
+        });
+    }
+    if (btnQrShare) {
+        btnQrShare.addEventListener("click", async () => {
+            const paramUrl = buildShareURL();
+            // Ưu tiên QR cho link rút gọn: chưa có (hoặc đã cũ) thì tự tạo trước
+            let url = (shortCache.shortUrl && shortCache.paramUrl === paramUrl) ? shortCache.shortUrl : await makeShortLink();
+            if (!url) url = paramUrl; // tạo gọn thất bại thì QR link đầy đủ
+            showQr(url);
         });
     }
 

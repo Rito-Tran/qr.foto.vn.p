@@ -90,12 +90,24 @@ $fovFooter = $siteSettings['fov_footer'] ?? '';
                 </div>
 
                 <!-- Thanh chia sẻ setup -->
-                <div class="glass-panel" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 16px; margin-bottom:20px;">
-                    <span style="font-weight:600; white-space:nowrap;">🔗 Chia sẻ setup:</span>
-                    <input type="text" id="shareLinkInput" readonly title="Đường dẫn chứa toàn bộ thông số bạn đang chỉnh"
-                           style="flex:1; min-width:200px; padding:9px 12px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-2); color:var(--text-main); font-size:0.85rem;">
-                    <button type="button" id="btnCopyShare" class="btn btn-primary">📋 Copy link</button>
-                    <button type="button" id="btnQrShare" class="btn btn-outline">🔳 QR</button>
+                <div class="glass-panel" style="padding:16px; margin-bottom:20px;">
+                    <div style="font-weight:600; margin-bottom:12px;">🔗 Chia sẻ setup</div>
+                    <!-- Cách 1: link đầy đủ (chứa trực tiếp thông số) -->
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-bottom:10px;">
+                        <span style="font-size:0.85rem; color:var(--text-muted); width:110px;">Link đầy đủ:</span>
+                        <input type="text" id="shareLinkInput" readonly title="Đường dẫn chứa toàn bộ thông số bạn đang chỉnh"
+                               style="flex:1; min-width:180px; padding:9px 12px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-2); color:var(--text-main); font-size:0.85rem;">
+                        <button type="button" id="btnCopyShare" class="btn btn-outline">📋 Copy</button>
+                    </div>
+                    <!-- Cách 2: link rút gọn (trỏ về link đầy đủ) -->
+                    <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+                        <span style="font-size:0.85rem; color:var(--text-muted); width:110px;">Link rút gọn:</span>
+                        <input type="text" id="shortLinkInput" readonly placeholder="Bấm &ldquo;Tạo link gọn&rdquo; để rút gọn URL…"
+                               style="flex:1; min-width:180px; padding:9px 12px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-2); color:var(--text-main); font-size:0.85rem;">
+                        <button type="button" id="btnMakeShort" class="btn btn-primary">✨ Tạo link gọn</button>
+                        <button type="button" id="btnCopyShort" class="btn btn-outline" style="display:none;">📋 Copy</button>
+                        <button type="button" id="btnQrShare" class="btn btn-outline">🔳 QR</button>
+                    </div>
                 </div>
 
                 <main class="fov-grid">
@@ -251,6 +263,7 @@ $fovFooter = $siteSettings['fov_footer'] ?? '';
         </div>
     </div>
 
+    <script>window.FOV_CSRF = "<?= generateCsrfToken() ?>";</script>
     <script src="script.js?v=<?= filemtime(__DIR__ . '/script.js') ?>"></script>
     <script>
     // Theme Toggle Logic
