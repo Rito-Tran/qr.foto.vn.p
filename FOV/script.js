@@ -29,6 +29,94 @@ document.addEventListener("DOMContentLoaded", () => {
     const frontCanvas = document.getElementById("front-view-canvas");
     const frontCtx = frontCanvas.getContext("2d");
 
+    // ===== Chia sẻ setup qua URL =====
+    const shareLinkInput = document.getElementById("shareLinkInput");
+    const btnCopyShare = document.getElementById("btnCopyShare");
+    const btnQrShare = document.getElementById("btnQrShare");
+
+    // Tạo URL mang toàn bộ thông số đang chỉnh
+    function buildShareURL() {
+        const base = window.location.origin + window.location.pathname;
+        const p = new URLSearchParams();
+        p.set("s", sensorSelect.value);
+        p.set("f", focalLengthInput.value);
+        p.set("o", cameraOrientationSelect.value);
+        p.set("ar", aspectRatioSelect.value);
+        p.set("bw", backdropWidthInput.value);
+        p.set("bh", backdropHeightInput.value);
+        p.set("ch", cameraHeightInput.value);
+        p.set("t", tiltInput.value);
+        const mode = document.querySelector('input[name="dist-mode"]:checked').value;
+        p.set("m", mode);
+        if (mode === "manual") p.set("md", manualDistInput.value);
+        return base + "?" + p.toString();
+    }
+
+    function updateShareLink() {
+        if (shareLinkInput) shareLinkInput.value = buildShareURL();
+    }
+
+    // Đọc thông số từ URL (nếu có) và điền vào form
+    function applyParamsFromURL() {
+        const p = new URLSearchParams(window.location.search);
+        if ([...p.keys()].length === 0) return;
+        const set = (el, key) => { if (el && p.has(key)) el.value = p.get(key); };
+        set(sensorSelect, "s");
+        set(focalLengthInput, "f");
+        set(cameraOrientationSelect, "o");
+        set(aspectRatioSelect, "ar");
+        set(backdropWidthInput, "bw");
+        set(backdropHeightInput, "bh");
+        set(cameraHeightInput, "ch");
+        if (p.has("t")) { tiltInput.value = p.get("t"); tiltSlider.value = p.get("t"); }
+        if (p.has("m")) {
+            const mode = p.get("m") === "manual" ? "manual" : "auto";
+            const radio = document.querySelector(`input[name="dist-mode"][value="${mode}"]`);
+            if (radio) radio.checked = true;
+            if (mode === "manual") {
+                if (p.has("md")) manualDistInput.value = p.get("md");
+                manualDistGroup.style.display = "block";
+                resCardsAuto.style.display = "none";
+                resCardsManual.style.display = "grid";
+            }
+        }
+    }
+
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        }
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select();
+        try { document.execCommand("copy"); } catch (e) {}
+        document.body.removeChild(ta);
+        return Promise.resolve();
+    }
+
+    if (btnCopyShare) {
+        btnCopyShare.addEventListener("click", () => {
+            copyText(buildShareURL()).then(() => {
+                const old = btnCopyShare.innerHTML;
+                btnCopyShare.innerHTML = "✓ Đã copy";
+                setTimeout(() => { btnCopyShare.innerHTML = old; }, 1500);
+            });
+        });
+    }
+
+    if (btnQrShare) {
+        btnQrShare.addEventListener("click", () => {
+            const url = buildShareURL();
+            const box = document.getElementById("fovQrBox");
+            box.innerHTML = "";
+            if (typeof QRCode !== "undefined") {
+                new QRCode(box, { text: url, width: 220, height: 220, correctLevel: QRCode.CorrectLevel.M });
+            }
+            document.getElementById("fovQrUrl").textContent = url;
+            document.getElementById("fovQrModal").classList.remove("hidden");
+        });
+    }
+
     // Add event listeners to trigger calculation on any change
     const inputs = [sensorSelect, focalLengthInput, cameraOrientationSelect, aspectRatioSelect, backdropWidthInput, backdropHeightInput, cameraHeightInput, tiltSlider, tiltInput, manualDistInput];
     inputs.forEach(input => {
@@ -74,6 +162,9 @@ document.addEventListener("DOMContentLoaded", () => {
     
     window.addEventListener("resize", resizeCanvas);
     
+    // Đọc thông số từ URL (link chia sẻ) rồi vẽ
+    applyParamsFromURL();
+
     // Initial resize to setup canvas
     setTimeout(resizeCanvas, 0);
 
@@ -84,6 +175,7 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     function calculateAndDraw() {
+        updateShareLink();
         // --- 1. Gather Inputs ---
         const selectedOption = sensorSelect.options[sensorSelect.selectedIndex];
         const baseSensorWidth_mm = parseFloat(selectedOption.getAttribute("data-width"));

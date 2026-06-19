@@ -24,6 +24,7 @@ $fovFooter = $siteSettings['fov_footer'] ?? '';
     <link href="https://fonts.googleapis.com/css2?family=<?= urlencode($siteFont) ?>:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="../assets/css/style.css?v=<?= filemtime(__DIR__ . '/../assets/css/style.css') ?>">
     <link rel="stylesheet" href="style.css?v=<?= filemtime(__DIR__ . '/style.css') ?>">
+    <script src="https://cdn.jsdelivr.net/npm/easyqrcodejs@4.6.1/dist/easy.qrcode.min.js"></script>
     <style>
         body, .btn, textarea, input, button, select {
             font-family: '<?= htmlspecialchars($siteFont) ?>', sans-serif !important;
@@ -86,6 +87,15 @@ $fovFooter = $siteSettings['fov_footer'] ?? '';
             <div class="fov-wrapper">
                 <div style="text-align: center; margin-bottom: 20px;">
                     <h1 style="font-size: 1.8rem; margin-bottom: 10px; color: var(--primary);"><?= htmlspecialchars($fovTitle) ?></h1>
+                </div>
+
+                <!-- Thanh chia sẻ setup -->
+                <div class="glass-panel" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; padding:14px 16px; margin-bottom:20px;">
+                    <span style="font-weight:600; white-space:nowrap;">🔗 Chia sẻ setup:</span>
+                    <input type="text" id="shareLinkInput" readonly title="Đường dẫn chứa toàn bộ thông số bạn đang chỉnh"
+                           style="flex:1; min-width:200px; padding:9px 12px; border-radius:8px; border:1px solid var(--border-strong); background:var(--surface-2); color:var(--text-main); font-size:0.85rem;">
+                    <button type="button" id="btnCopyShare" class="btn btn-primary">📋 Copy link</button>
+                    <button type="button" id="btnQrShare" class="btn btn-outline">🔳 QR</button>
                 </div>
 
                 <main class="fov-grid">
@@ -229,6 +239,16 @@ $fovFooter = $siteSettings['fov_footer'] ?? '';
         </footer>
         <?php endif; ?>
 
+    </div>
+
+    <!-- Modal QR cho link chia sẻ setup -->
+    <div id="fovQrModal" class="modal hidden">
+        <div class="modal-content" style="max-width:340px;">
+            <span class="close" onclick="document.getElementById('fovQrModal').classList.add('hidden')">&times;</span>
+            <h3 style="margin-bottom:14px;">Quét để mở setup này</h3>
+            <div id="fovQrBox" style="display:flex; justify-content:center;"></div>
+            <p id="fovQrUrl" style="margin-top:12px; font-size:0.78rem; color:var(--text-muted); word-break:break-all;"></p>
+        </div>
     </div>
 
     <script src="script.js?v=<?= filemtime(__DIR__ . '/script.js') ?>"></script>
