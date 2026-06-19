@@ -79,6 +79,8 @@ if ($shortLink) {
             $titleEscaped = htmlspecialchars($seoTitle ?: 'QR.foto.vn');
             $imageEscaped = htmlspecialchars($seoImage);
             $targetEscaped = htmlspecialchars($shortLink['original_url']);
+            // Chuỗi an toàn cho JS: tránh & trong query bị biến thành &amp; làm hỏng tham số
+            $targetJs = json_encode($shortLink['original_url'], JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
             
             echo "<!DOCTYPE html>\n";
             echo "<html lang=\"vi\">\n";
@@ -96,7 +98,7 @@ if ($shortLink) {
             echo "</head>\n";
             echo "<body>\n";
             echo "    <p>Đang chuyển hướng... Vui lòng <a href=\"$targetEscaped\">bấm vào đây</a> nếu trình duyệt không tự động chuyển.</p>\n";
-            echo "    <script>window.location.replace(\"$targetEscaped\");</script>\n";
+            echo "    <script>window.location.replace($targetJs);</script>\n";
             echo "</body>\n";
             echo "</html>\n";
             exit;
